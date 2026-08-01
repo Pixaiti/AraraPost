@@ -106,7 +106,7 @@ header {
     z-index: 98;
 }
 
-.wave{
+.wave {
     width: 100%;
 }
 
@@ -215,6 +215,13 @@ header {
     width: 35vw;
 }
 
+#destaqueTitle {
+    color: var(--Preto);
+    font-size: 3vh;
+    margin-left: 6vw;
+    margin-bottom: 1vh;
+}
+
 #projetosDestaque {
     position: relative;
     margin-top: 67vh;
@@ -223,30 +230,25 @@ header {
     z-index: 100;
 }
 
-#destaqueTitle {
-    color: var(--Preto);
-    font-size: 3vh;
-    margin-left: 6vw;
-    margin-bottom: 1vh;
-}
 
 #projetos-destaque {
     display: flex;
     flex-direction: row;
     justify-content: space-between;
     margin: 10vh;
-    img{
+
+    img {
         width: 25vw;
         max-height: 25vh;
         border-radius: 15px;
     }
 }
 
-#projetosRecomendados {
-    position: relative;
-    margin-top: 10vh;
-    width: 100%;
-    z-index: 100;
+.destaque1,
+.destaque2,
+.destaque3 {
+    border: 1px solid var(--Preto50);
+    border-radius: 10px;
 }
 
 #recomendadosTitle {
@@ -256,21 +258,19 @@ header {
     margin-bottom: 1vh;
 }
 
-#projetos-recomendados {
+#projetosRecomendados {
     display: flex;
     flex-direction: row;
-    justify-content: space-between;
-    margin: 10vh;
-    img{
-        width: 25vw;
-        max-height: 25vh;
-        border-radius: 15px;
-    }
+    padding-left: 5vw;
 }
 
-.destaque1, .destaque2, .destaque3 {
+.swiper-slide img {
     border: 1px solid var(--Preto50);
     border-radius: 10px;
+    width: 25vw;
+    max-height: 25vh;
+    border-radius: 15px;
+    margin-bottom: 3vh;
 }
 
 footer {

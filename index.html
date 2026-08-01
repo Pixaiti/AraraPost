@@ -4,8 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AraraPost - Início</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css" />
     <link rel="stylesheet" href="CSS/index.css">
+    <title>AraraPost - Início</title>
 </head>
 
 <body>
@@ -25,7 +26,8 @@
                 <li><a href="login.html"><button class="login" id="login">Entrar</button></a></li>
                 <li><a href="cadastro.html"><button class="cadastro" id="cadastro">Cadastrar</button></a></li>
                 <li><a href=""><img src="Imagens/perfil.png" alt="" style="height: 5vh;"></a></li>
-                <li><button class="darkMode" id="darkMode"><img src="Imagens/DarkMode.png" alt="" style="height: 4vh;"></button></li>
+                <li><button class="darkMode" id="darkMode"><img src="Imagens/DarkMode.png" alt=""
+                            style="height: 4vh;"></button></li>
             </ul>
 
         </div>
@@ -66,13 +68,19 @@
 
         <section id="projetosDestaque">
             <h1 id="destaqueTitle">Em Destaque</h2>
-            <div id="projetos-destaque"></div>
+                <div id="projetos-destaque"></div>
         </section>
 
-        <section id="projetosRecomendados">
-            <h1 id="recomendadosTitle">Recomendados</h2>
-            <div id="projetos-recomendados"></div>
-        </section>
+        <h1 id="recomendadosTitle">Recomendados</h2>
+            <div id="projetosRecomendados" class="swiper">
+                <div id="projetos-recomendados" class="swiper-wrapper"></div>
+                <div class="swiper-pagination"></div>
+
+                <div class="swiper-button-prev"></div>
+                <div class="swiper-button-next"></div>
+
+                <div class="swiper-scrollbar"></div>
+            </div>
 
     </main>
     <footer>
@@ -99,13 +107,15 @@
                 </ul>
                 <hr id="footerLine">
             </div>
-            
+
             <div id="bottomFooterContent">
                 <span>©2026 Ararapost</span>
             </div>
         </div>
     </footer>
-    <script src="Objetos/projetos.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+    <script src="JS/projetos.js"></script>
+    <script src="JS/swiper.js"></script>
 </body>
 
 </html>
