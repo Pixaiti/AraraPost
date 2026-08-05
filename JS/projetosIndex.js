@@ -179,13 +179,13 @@ listaProjetosRecomendados.push(projetoTeste10)
 
 listaProjetosDestaque.forEach(projeto =>{
     htmlDestaque += `
-        <div class="destaque${projeto.idProjeto}" id="${projeto.id}"><img src="${projeto.capa}" alt=""></div>
+        <div class="swiper-slide destaque${projeto.idProjeto}" id="${projeto.id}"><img src="${projeto.capa}" alt=""></div>
     `
 })
 
 listaProjetosRecomendados.forEach(projeto => {
     htmlRecomendados += `
-    <div class="swiper-slide" id="${projeto.id}"><img src="${projeto.capa}" alt=""></div>
+        <div class="swiper-slide" id="${projeto.id}"><img src="${projeto.capa}" alt=""></div>
     `
 })
 

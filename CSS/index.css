@@ -30,7 +30,7 @@ header {
     position: fixed;
     top: 0;
     left: 0;
-    width: 100%;
+    width: 100vw;
     z-index: 9999;
 }
 
@@ -107,7 +107,7 @@ header {
 }
 
 .wave {
-    width: 100%;
+    width: 100vw;
 }
 
 .wave0 {
@@ -115,7 +115,7 @@ header {
     top: 5vh;
     background-color: var(--verde);
     height: 35vh;
-    width: 100%;
+    width: 100vw;
     z-index: 97;
 }
 
@@ -125,7 +125,7 @@ header {
     top: 4vh;
     background-color: var(--verde);
     height: 30vh;
-    width: 100%;
+    width: 100vw;
     z-index: 9999;
 }
 
@@ -134,7 +134,7 @@ header {
     fill: var(--verde);
     top: 40vh;
     height: 15vh;
-    width: 100%;
+    width: 100vw;
     z-index: 96;
 }
 
@@ -143,7 +143,7 @@ header {
     top: 43vh;
     fill: var(--verde50);
     height: 15vh;
-    width: 100%;
+    width: 100vw;
     z-index: 95;
 }
 
@@ -152,7 +152,7 @@ header {
     top: 45vh;
     fill: var(--verde25);
     height: 15vh;
-    width: 100%;
+    width: 100vw;
     z-index: 94;
 }
 
@@ -216,6 +216,7 @@ header {
 }
 
 #destaqueTitle {
+    margin-top: 70vh;
     color: var(--Preto);
     font-size: 3vh;
     margin-left: 6vw;
@@ -224,31 +225,18 @@ header {
 
 #projetosDestaque {
     position: relative;
-    margin-top: 67vh;
-    width: 100%;
-    height: auto;
-    z-index: 100;
+    margin-top: 10vh;
+    width: 85vw;
+    margin-bottom: 10vh;
+    display: flex;
+    justify-content: center;
+    flex-direction: row;
 }
 
 
 #projetos-destaque {
+    width: 100%;
     display: flex;
-    flex-direction: row;
-    justify-content: space-between;
-    margin: 10vh;
-
-    img {
-        width: 25vw;
-        max-height: 25vh;
-        border-radius: 15px;
-    }
-}
-
-.destaque1,
-.destaque2,
-.destaque3 {
-    border: 1px solid var(--Preto50);
-    border-radius: 10px;
 }
 
 #recomendadosTitle {
@@ -259,9 +247,25 @@ header {
 }
 
 #projetosRecomendados {
+    position: relative;
+    margin-top: 10vh;
+    width: 85vw;
     display: flex;
+    justify-content: center;
     flex-direction: row;
-    padding-left: 5vw;
+}
+
+#projetos-recomendados {
+    width: 100%;
+    display: flex;
+}
+
+.swiper-slide {
+    display: flex;
+    align-items: center;
+    justify-content: center;    
+    padding-left: 3vw;
+    padding-right: 3vw;
 }
 
 .swiper-slide img {
@@ -270,21 +274,47 @@ header {
     width: 25vw;
     max-height: 25vh;
     border-radius: 15px;
-    margin-bottom: 3vh;
+    margin-bottom: 7vh;
+}
+
+#projetosRecomendados .swiper-pagination {
+    display: flex;
+    width: 25vw !important;
+    justify-content: space-around;
+    margin-left: 30vw;
+}
+
+.numeroPagination {
+    width: auto;
+    height: auto;
+    background: transparent !important;
+    color: var(--verde);
+    transition: ease-in-out 0.2s;
+    cursor: pointer;
+}
+
+.numero-active {
+    color: var(--azul);
+}
+
+.swiper-button-prev,
+.swiper-button-next {
+    top: 50% !important;
+    transform: translateY(-50%);
 }
 
 footer {
-    width: 100%;
+    width: 100vw;
     margin-top: 30vh;
 }
 
 .ondasFooter {
     position: absolute;
-    width: 100%;
+    width: 100vw;
 }
 
 .footer1 {
-    height: 15vh;
+    height: 16vh;
     position: absolute;
     bottom: 0vh;
     width: 100%;

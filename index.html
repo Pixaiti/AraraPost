@@ -14,8 +14,8 @@
         <div class="header">
             <ul class="nav1">
                 <img src="Imagens/AraraPostLogo.png" alt="" class="logo">
-                <li><a href="">Início</a></li>
-                <li><a href="">Explorar</a></li>
+                <li><a href="index.html">Início</a></li>
+                <li><a href="explorar.html">Explorar</a></li>
                 <li><a href="">Criar</a></li>
                 <li><a href="">Sobre nós</a></li>
             </ul>
@@ -66,20 +66,22 @@
             </svg>
         </section>
 
-        <section id="projetosDestaque">
-            <h1 id="destaqueTitle">Em Destaque</h2>
-                <div id="projetos-destaque"></div>
-        </section>
+            <h1 id="destaqueTitle">Em Destaque</h1>
+                <div id="projetosDestaque" class="swiper">
+                <div id="projetos-destaque" class="swiper-wrapper"></div>
+                <div class="swiper-pagination"></div>
 
-        <h1 id="recomendadosTitle">Recomendados</h2>
+                <div class="swiper-button-prev"></div>
+                <div class="swiper-button-next"></div>
+            </div>
+
+        <h1 id="recomendadosTitle">Recomendados</h1>
             <div id="projetosRecomendados" class="swiper">
                 <div id="projetos-recomendados" class="swiper-wrapper"></div>
                 <div class="swiper-pagination"></div>
 
                 <div class="swiper-button-prev"></div>
                 <div class="swiper-button-next"></div>
-
-                <div class="swiper-scrollbar"></div>
             </div>
 
     </main>
@@ -114,7 +116,7 @@
         </div>
     </footer>
     <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
-    <script src="JS/projetos.js"></script>
+    <script src="JS/projetosIndex.js"></script>
     <script src="JS/swiper.js"></script>
 </body>
 
