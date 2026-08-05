@@ -1,3 +1,5 @@
+/* <GERAL> */
+
 :root {
     --Preto: #2C2626;
     --Preto75: #2C2626bf;
@@ -25,6 +27,10 @@
 body {
     overflow-x: hidden;
 }
+
+/* </GERAL> */
+
+/* <HEADER> */
 
 header {
     position: fixed;
@@ -85,7 +91,7 @@ header {
     fill: var(--azul);
     height: 15vh;
     width: 100%;
-    z-index: 99;
+    z-index: 100;
 }
 
 .header2 {
@@ -94,7 +100,7 @@ header {
     fill: var(--azul50);
     height: 15vh;
     width: 100%;
-    z-index: 98;
+    z-index: 99;
 }
 
 .header3 {
@@ -104,10 +110,6 @@ header {
     height: 15vh;
     width: 100%;
     z-index: 98;
-}
-
-.wave {
-    width: 100vw;
 }
 
 .wave0 {
@@ -150,6 +152,42 @@ header {
 .wave3 {
     position: absolute;
     top: 45vh;
+    fill: var(--verde25);
+    height: 15vh;
+    width: 100vw;
+    z-index: 94;
+}
+
+.wave0-explorar {
+    position: absolute;
+    top: 2vh;
+    background-color: var(--verde);
+    height: 10vh;
+    width: 100vw;
+    z-index: 97;
+}
+
+.wave1-explorar {
+    position: absolute;
+    fill: var(--verde);
+    top: 12vh;
+    height: 15vh;
+    width: 100vw;
+    z-index: 96;
+}
+
+.wave2-explorar {
+    position: absolute;
+    top: 15vh;
+    fill: var(--verde50);
+    height: 15vh;
+    width: 100vw;
+    z-index: 95;
+}
+
+.wave3-explorar {
+    position: absolute;
+    top: 17vh;
     fill: var(--verde25);
     height: 15vh;
     width: 100vw;
@@ -215,28 +253,22 @@ header {
     width: 35vw;
 }
 
-#destaqueTitle {
-    margin-top: 70vh;
-    color: var(--Preto);
-    font-size: 3vh;
-    margin-left: 6vw;
-    margin-bottom: 1vh;
-}
-
-#projetosDestaque {
-    position: relative;
-    margin-top: 10vh;
-    width: 85vw;
-    margin-bottom: 10vh;
+.main-explorar {
     display: flex;
     justify-content: center;
-    flex-direction: row;
+    flex-direction: column;
+    margin-top: 30vh;
 }
 
+/* </HEADER> */
 
-#projetos-destaque {
-    width: 100%;
-    display: flex;
+/* <TITLE> */
+
+.title {
+    color: var(--Preto);
+    font-size: 3vh;
+    margin-right: 85vw;
+    margin-bottom: 1vh;
 }
 
 #recomendadosTitle {
@@ -246,16 +278,78 @@ header {
     margin-bottom: 1vh;
 }
 
-#projetosRecomendados {
+#destaqueTitle {
+    margin-top: 70vh;
+    color: var(--Preto);
+    font-size: 3vh;
+    margin-left: 6vw;
+    margin-bottom: 1vh;
+}
+
+/* </TITLE> */
+
+/* <COUNTEUDO-EXPLORAR> */
+
+.conteudo{
+    width: 100vw;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+.recado {
+    text-align: center;
+    margin-top: 5vh;
+    height: 10vh;
+    width: 35vw;
+    background-color: var(--azul);
+    border-radius: 2vh;
+    padding-top: 10vh;
+    padding-bottom: 10vh;
+    padding-left: 5vw;
+    padding-right: 5vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.recado > p > a {
+    color: #f2fbff;
+}
+
+/* </COUNTEUDO-EXPLORAR> */
+
+/* <SWIPER> */
+
+#destaqueTitle {
+    margin-top: 70vh;
+    color: var(--Preto);
+    font-size: 3vh;
+    margin-left: 6vw;
+    margin-bottom: 1vh;
+}
+
+#recomendadosTitle {
+    color: var(--Preto);
+    font-size: 3vh;
+    margin-left: 6vw;
+    margin-bottom: 1vh;
+}
+
+.swiper {
     position: relative;
     margin-top: 10vh;
     width: 85vw;
+    margin-bottom: 10vh;
     display: flex;
     justify-content: center;
     flex-direction: row;
 }
 
-#projetos-recomendados {
+.swiper-wrapper {
     width: 100%;
     display: flex;
 }
@@ -268,13 +362,29 @@ header {
     padding-right: 3vw;
 }
 
-.swiper-slide img {
+.swiper-slide > img {
     border: 1px solid var(--Preto50);
     border-radius: 10px;
     width: 25vw;
     max-height: 25vh;
     border-radius: 15px;
     margin-bottom: 7vh;
+}
+
+#projetosGooners1 .swiper-pagination {
+    display: flex;
+    width: 25vw !important;
+    justify-content: space-around;
+    margin-left: 30vw;
+    cursor: pointer;
+}
+
+#projetosGooners2 .swiper-pagination {
+    display: flex;
+    width: 25vw !important;
+    justify-content: space-around;
+    margin-left: 30vw;
+    cursor: pointer;
 }
 
 #projetosRecomendados .swiper-pagination {
@@ -288,9 +398,8 @@ header {
     width: auto;
     height: auto;
     background: transparent !important;
-    color: var(--verde);
     transition: ease-in-out 0.2s;
-    cursor: pointer;
+    color: var(--verde);
 }
 
 .numero-active {
@@ -302,6 +411,223 @@ header {
     top: 50% !important;
     transform: translateY(-50%);
 }
+
+/* </SWIPER> */
+
+/* <CADASTRO> */
+
+.body-CadastroLogin {
+    background-color: aliceblue;
+    height: 100vh;
+    width: 100vw;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.main-CadastroLogin {
+    height: 80%;
+    width: 90%;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    box-shadow: rgba(211, 211, 211, 0.5) 0vh 0vh 2vh 0.5vh;
+    border-radius: 3vh;
+}
+
+.esq{
+    border-radius: 3vh 0vh 0vh 3vh;
+    height: 100%;
+    width: 34%;
+    background-color: #44C4FF;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+}
+
+#title-esq{
+    font-size: xx-large;
+    text-align: center;
+    color: var(--Preto);
+    width: 70%;
+}
+
+#text1{
+    margin-top: 3%;
+    font-size: larger;
+    text-align: center;
+    color: var(--Preto);
+    width: 70%;
+}
+
+#text2{
+    margin-top: 3%;
+    font-size: larger;
+    text-align: center;
+    color: var(--Preto);
+    width: 70%;
+    margin-top: 2vh;
+}
+
+#entrar{
+    margin-top: 3%;
+    font-size: medium;
+    background-color: transparent;
+    padding: 2vh 3vh;
+    color: var(--azul);
+    border-color: var(--Preto);
+    color: var(--Preto);
+    border-radius: 1vh;
+    border-style: solid;
+    cursor: pointer;
+    a{
+        text-decoration: none;
+        color: var(--Preto);
+    }
+}
+
+#cadastrar{
+    margin-top: 3%;
+    font-size: medium;
+    background-color: transparent;
+    padding: 2vh 3vh;
+    color: var(--azul);
+    border-color: var(--Preto);
+    color: var(--Preto);
+    border-radius: 1vh;
+    border-style: solid;
+    cursor: pointer;
+    a{
+        text-decoration: none;
+        color: var(--Preto);
+    }
+}
+
+.dir{
+    border-radius: 0vh 3vh 3vh 0vh;
+    height: 100%;
+    width: 66%;
+    background-color: white;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    button{
+        margin-top: 3%;
+    }
+}
+
+li{
+    list-style: none;
+}
+
+.inputs input{
+    margin-top: 3%;
+    background-color: var(--azul25);
+    width: 25vw;
+    padding-left: 1.5vw;
+    padding-bottom: 2vh;
+    padding-top: 2vh;
+    border: none;
+    border-radius: 1vh;
+}
+
+input::placeholder{
+    padding-left: 1.5vw;
+}
+
+#email-input{
+    background-image: url('/Imagens/email.png');
+    background-size: 5vh;
+    background-position: 0.4vw;
+    background-repeat: no-repeat;
+}
+
+#senha-input{
+    background-image: url('/Imagens/cadeado.png');
+    background-size: 5vh;
+    background-position: 0.4vw;
+    background-repeat: no-repeat;
+}
+
+#cadastrar{
+    margin-top: 3%;
+    font-size: medium;
+    background-color: transparent;
+    padding: 2vh 3vh;
+    color: var(--Preto);
+    border-color: var(--Preto);
+    border-radius: 1vh;
+    border-style: solid;
+    cursor: pointer;
+}
+
+.imagens{
+    margin-top: 1%;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-between;
+    width: 18vw;
+}
+
+.imagens img{
+    height: 8vh;
+    border: solid var(--Preto75) 1px;
+    border-radius: 50%;
+}
+
+#text3 {
+    position: absolute;
+    top: 12.5vh;
+    left: 89vw;
+    color: var(--Preto);
+    text-decoration-color: rgba(44, 38, 38, 0);
+    transition: 0.5s ease-in-out;
+
+}
+
+#text3:hover {
+    text-decoration: underline;
+    text-decoration-color: var(--Preto);
+    transition: 0.5s ease-in-out;
+}
+
+#email-input:focus::placeholder {
+    color: transparent;
+}
+
+#email-input:focus {
+    background-image: none;
+}
+
+#senha-input:focus::placeholder {
+    color: transparent;
+}
+
+#senha-input:focus {
+    background-image: none;
+}
+
+#apelido-input {
+    background-image: url('/Imagens/pessoa.png');
+    background-size: 5vh;
+    background-position: 0.4vw;
+    background-repeat: no-repeat;
+}
+
+#apelido-input:focus::placeholder {
+    color: transparent;
+}
+
+#apelido-input:focus {
+    background-image: none;
+}
+
+/* </CADASTRO> */
+
+/* <FOOTER> */
 
 footer {
     width: 100vw;
@@ -392,3 +718,5 @@ footer {
     border: none;
     border-top: 1px solid var(--Preto);
 }
+
+/* </FOOTER> */
