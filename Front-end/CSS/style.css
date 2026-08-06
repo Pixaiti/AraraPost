@@ -14,7 +14,7 @@
 
 @font-face {
     font-family: 'Nunito';
-    src: url(/Fonts/Nunito/static/Nunito-SemiBold.ttf);
+    src: url(../Fonts/Nunito/Nunito-VariableFont_wght.ttf);
 }
 
 * {
@@ -400,10 +400,12 @@ header {
     background: transparent !important;
     transition: ease-in-out 0.2s;
     color: var(--verde);
+    cursor: pointer;
 }
 
 .numero-active {
     color: var(--azul);
+    font-size: 1.2rem;
 }
 
 .swiper-button-prev,
@@ -539,14 +541,14 @@ input::placeholder{
 }
 
 #email-input{
-    background-image: url('/Imagens/email.png');
+    background-image: url('../Imagens/email.png');
     background-size: 5vh;
     background-position: 0.4vw;
     background-repeat: no-repeat;
 }
 
 #senha-input{
-    background-image: url('/Imagens/cadeado.png');
+    background-image: url('../Imagens/cadeado.png');
     background-size: 5vh;
     background-position: 0.4vw;
     background-repeat: no-repeat;
@@ -611,7 +613,7 @@ input::placeholder{
 }
 
 #apelido-input {
-    background-image: url('/Imagens/pessoa.png');
+    background-image: url('../Imagens/pessoa.png');
     background-size: 5vh;
     background-position: 0.4vw;
     background-repeat: no-repeat;

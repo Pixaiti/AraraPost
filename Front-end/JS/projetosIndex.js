@@ -25,7 +25,7 @@ const projetoTeste1 = new projeto(
     1,
     1,
     1,
-    "Wireframes/X.webp"
+    "../Wireframes/X.webp"
 )
 
 const projetoTeste2 = new projeto(
@@ -39,7 +39,7 @@ const projetoTeste2 = new projeto(
     2,
     2,
     2,
-    "Wireframes/X.webp"
+    "../Wireframes/X.webp"
 )
 
 const projetoTeste3 = new projeto(
@@ -53,7 +53,7 @@ const projetoTeste3 = new projeto(
     3,
     3,
     3,
-    "Wireframes/X.webp"
+    "../Wireframes/X.webp"
 )
 
 const projetoTeste4 = new projeto(
@@ -67,7 +67,7 @@ const projetoTeste4 = new projeto(
     4,
     4,
     4,
-    "Wireframes/X.webp"
+    "../Wireframes/X.webp"
 )
 
 const projetoTeste5 = new projeto(
@@ -81,7 +81,7 @@ const projetoTeste5 = new projeto(
     5,
     5,
     5,
-    "Wireframes/X.webp"
+    "../Wireframes/X.webp"
 )
 
 const projetoTeste6 = new projeto(
@@ -95,7 +95,7 @@ const projetoTeste6 = new projeto(
     6,
     6,
     6,
-    "Wireframes/X.webp"
+    "../Wireframes/X.webp"
 )
 
 const projetoTeste7 = new projeto(
@@ -109,7 +109,7 @@ const projetoTeste7 = new projeto(
     7,
     7,
     7,
-    "Wireframes/X.webp"
+    "../Wireframes/X.webp"
 )
 
 const projetoTeste8 = new projeto(
@@ -123,7 +123,7 @@ const projetoTeste8 = new projeto(
     8,
     8,
     8,
-    "Wireframes/X.webp"
+    "../Wireframes/X.webp"
 )
 
 const projetoTeste9 = new projeto(
@@ -137,7 +137,7 @@ const projetoTeste9 = new projeto(
     9,
     9,
     9,
-    "Wireframes/X.webp"
+    "../Wireframes/X.webp"
 )
 
 const projetoTeste10 = new projeto(
@@ -151,7 +151,7 @@ const projetoTeste10 = new projeto(
     10,
     10,
     10,
-    "Wireframes/X.webp"
+    "../Wireframes/X.webp"
 )
 
 const projetosDestaque = document.getElementById("projetos-destaque")
