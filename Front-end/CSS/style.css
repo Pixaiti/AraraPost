@@ -122,6 +122,9 @@ header {
 }
 
 .wave0-info {
+    display: flex;
+    align-items: center;
+    padding-left: 5vw;
     margin-top: 6vh;
     position: absolute;
     top: 4vh;
@@ -129,6 +132,10 @@ header {
     height: 30vh;
     width: 100vw;
     z-index: 9999;
+}
+
+#perfil-title {
+    margin-left: 2.5vw;
 }
 
 .wave1 {
@@ -244,6 +251,10 @@ header {
 
 .searchBar:focus {
     outline: none;
+}
+
+.searchBar:focus::placeholder {
+    color: transparent;
 }
 
 #text-wave0 {
