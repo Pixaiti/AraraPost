@@ -1,0 +1,337 @@
+
+:root {
+    --arara-azul: #5ce1e6;
+    --arara-azul-escuro: #38b6ff;
+    --arara-verde: #99ff99;
+    --arara-cinza: #6b7280;
+}
+
+/* ===== verProjeto.html ===== */
+
+.projeto-hero {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 32px;
+    margin-bottom: 40px;
+}
+
+.projeto-hero-capa {
+    flex: 1 1 340px;
+    min-height: 260px;
+    border-radius: 20px;
+    overflow: hidden;
+    background-color: var(--arara-azul);
+}
+
+.projeto-hero-capa img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+}
+
+.projeto-hero-info {
+    flex: 1 1 320px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.projeto-autor {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--arara-cinza);
+    font-size: 14px;
+}
+
+.projeto-autor img {
+    width: 32px;
+    height: 32px;
+    border-radius: 999px;
+    object-fit: cover;
+}
+
+.projeto-data {
+    opacity: 0.8;
+}
+
+.projeto-descricao {
+    color: var(--arara-cinza);
+    line-height: 1.5;
+}
+
+.projeto-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.tag-pill {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background-color: var(--arara-azul);
+    color: white;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.projeto-metricas {
+    display: flex;
+    gap: 20px;
+    font-size: 14px;
+    color: var(--arara-cinza);
+}
+
+.projeto-acoes {
+    display: flex;
+    gap: 12px;
+    margin-top: 8px;
+}
+
+.projeto-acoes button {
+    padding: 10px 22px;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    border: none;
+}
+
+.btn-curtir {
+    background-color: var(--arara-azul-escuro);
+    color: white;
+}
+
+.btn-curtir.ativo {
+    background-color: #ef4444;
+}
+
+.btn-compartilhar {
+    background: transparent;
+    border: 1px solid var(--arara-azul-escuro) !important;
+    color: var(--arara-azul-escuro);
+}
+
+.projeto-recursos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 16px;
+    margin-bottom: 40px;
+}
+
+.recurso-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 18px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 16px;
+    text-align: center;
+    text-decoration: none;
+    color: #374151;
+    font-weight: 600;
+    font-size: 14px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.recurso-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.08);
+}
+
+/* ===== criarProjeto.html ===== */
+
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+.form-criar-projeto {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.campo-label {
+    display: block;
+    font-size: 13px;
+    font-weight: 700;
+    color: #4b5563;
+    margin-bottom: 6px;
+    letter-spacing: 0.2px;
+}
+
+.form-criar-projeto .inputs {
+    list-style: none;
+    margin: 0 0 6px;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.form-criar-projeto .inputs > li {
+    display: flex;
+    flex-direction: column;
+}
+
+.form-criar-projeto input[type="text"],
+.form-criar-projeto input[type="url"],
+.form-criar-projeto textarea {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 13px 16px;
+    border: 1.5px solid #e2e8f0;
+    border-radius: 12px;
+    background-color: #f8fafc;
+    font-family: inherit;
+    font-size: 14px;
+    color: #1f2937;
+    transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.form-criar-projeto input[type="text"]::placeholder,
+.form-criar-projeto input[type="url"]::placeholder,
+.form-criar-projeto textarea::placeholder {
+    color: #9ca3af;
+}
+
+.form-criar-projeto input[type="text"]:hover,
+.form-criar-projeto input[type="url"]:hover,
+.form-criar-projeto textarea:hover {
+    border-color: #cbd5e1;
+}
+
+.form-criar-projeto input[type="text"]:focus,
+.form-criar-projeto input[type="url"]:focus,
+.form-criar-projeto textarea:focus {
+    outline: none;
+    border-color: var(--arara-azul-escuro);
+    background-color: white;
+    box-shadow: 0 0 0 4px rgba(56, 182, 255, 0.15);
+}
+
+.form-criar-projeto textarea {
+    min-height: 100px;
+    resize: vertical;
+    line-height: 1.5;
+}
+
+.capa-upload {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    text-align: center;
+    height: 150px;
+    border: 2px dashed #cbd5e1;
+    border-radius: 14px;
+    background-color: #f8fafc;
+    background-size: cover;
+    background-position: center;
+    color: #6b7280;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 20px;
+    transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.capa-upload:hover {
+    border-color: var(--arara-azul-escuro);
+    background-color: #eff8ff;
+}
+
+.capa-upload::before {
+    content: "🖼";
+    font-size: 22px;
+}
+
+.capa-upload.tem-imagem {
+    border-style: solid;
+    border-color: var(--arara-azul-escuro);
+}
+
+.capa-upload.tem-imagem::before {
+    display: none;
+}
+
+.links-projeto {
+    margin: 14px 0 4px;
+}
+
+.links-projeto .inputs {
+    margin-bottom: 8px;
+    gap: 10px;
+}
+
+.link-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.link-row input {
+    flex: 1;
+}
+
+.remove-link-btn {
+    flex-shrink: 0;
+    background: #f1f5f9;
+    border: 1.5px solid #e2e8f0;
+    color: #9ca3af;
+    font-size: 16px;
+    line-height: 1;
+    border-radius: 10px;
+    width: 40px;
+    height: 40px;
+    cursor: pointer;
+    transition: color 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.remove-link-btn:hover {
+    color: #ef4444;
+    border-color: #fecaca;
+    background-color: #fef2f2;
+}
+
+.add-link-btn {
+    background: transparent;
+    border: none;
+    color: var(--arara-azul-escuro);
+    font-weight: 700;
+    font-size: 13px;
+    cursor: pointer;
+    padding: 6px 0;
+}
+
+.add-link-btn:hover {
+    text-decoration: underline;
+}
+
+.form-criar-projeto #publicar {
+    margin-top: 18px;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background-color: var(--arara-azul-escuro);
+    color: white;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: filter 0.15s ease, transform 0.1s ease;
+}
+
+.form-criar-projeto #publicar:hover {
+    filter: brightness(1.08);
+}
+
+.form-criar-projeto #publicar:active {
+    transform: translateY(1px);
+}

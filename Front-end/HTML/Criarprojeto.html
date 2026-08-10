@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="../CSS/style.css">
+    <link rel="stylesheet" href="../CSS/novas-paginas.css">
+    <title>AraraPost - Criar Projeto</title>
+    <style>
+     
+        .form-criar-projeto {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .campo-label {
+            display: block;
+            font-size: 13px;
+            font-weight: 700;
+            color: #4b5563;
+            margin-bottom: 6px;
+            letter-spacing: 0.2px;
+        }
+
+        .form-criar-projeto .inputs {
+            list-style: none;
+            margin: 0 0 6px;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .form-criar-projeto .inputs > li {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-criar-projeto input[type="text"],
+        .form-criar-projeto input[type="url"],
+        .form-criar-projeto textarea {
+            box-sizing: border-box !important;
+            width: 100% !important;
+            padding: 13px 16px !important;
+            border: 1.5px solid #e2e8f0 !important;
+            border-radius: 12px !important;
+            background-color: #f8fafc !important;
+            font-family: inherit !important;
+            font-size: 14px !important;
+            color: #1f2937;
+            transition: border-color .15s ease, background-color .15s ease, box-shadow .15s ease;
+        }
+
+        .form-criar-projeto textarea {
+            min-height: 100px !important;
+            resize: vertical;
+            line-height: 1.5;
+        }
+
+        .form-criar-projeto input::placeholder,
+        .form-criar-projeto textarea::placeholder {
+            color: #9ca3af;
+        }
+
+        .form-criar-projeto input:hover,
+        .form-criar-projeto textarea:hover {
+            border-color: #cbd5e1 !important;
+        }
+
+        .form-criar-projeto input:focus,
+        .form-criar-projeto textarea:focus {
+            outline: none;
+            border-color: #38b6ff !important;
+            background-color: #ffffff !important;
+            box-shadow: 0 0 0 4px rgba(56, 182, 255, .15);
+        }
+
+        .capa-upload {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-align: center;
+            height: 150px;
+            border: 2px dashed #cbd5e1;
+            border-radius: 14px;
+            background-color: #f8fafc;
+            background-size: cover;
+            background-position: center;
+            color: #6b7280;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            margin-bottom: 20px;
+            transition: border-color .15s ease, background-color .15s ease;
+        }
+
+        .capa-upload:hover {
+            border-color: #38b6ff;
+            background-color: #eff8ff;
+        }
+
+        .capa-upload::before {
+            content: "🖼";
+            font-size: 22px;
+        }
+
+        .capa-upload.tem-imagem {
+            border-style: solid;
+            border-color: #38b6ff;
+        }
+
+        .capa-upload.tem-imagem::before {
+            display: none;
+        }
+
+        .links-projeto {
+            margin: 14px 0 4px;
+        }
+
+        .links-projeto .inputs {
+            margin-bottom: 8px;
+            gap: 10px;
+        }
+
+        .link-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .link-row input {
+            flex: 1;
+        }
+
+        .remove-link-btn {
+            flex-shrink: 0;
+            background: #f1f5f9;
+            border: 1.5px solid #e2e8f0;
+            color: #9ca3af;
+            font-size: 16px;
+            line-height: 1;
+            border-radius: 10px;
+            width: 40px;
+            height: 40px;
+            cursor: pointer;
+            transition: color .15s ease, border-color .15s ease, background-color .15s ease;
+        }
+
+        .remove-link-btn:hover {
+            color: #ef4444;
+            border-color: #fecaca;
+            background-color: #fef2f2;
+        }
+
+        .add-link-btn {
+            background: transparent;
+            border: none;
+            color: #38b6ff;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            padding: 6px 0;
+        }
+
+        .add-link-btn:hover {
+            text-decoration: underline;
+        }
+
+        .form-criar-projeto #publicar {
+            margin-top: 18px;
+            padding: 14px;
+            border: none;
+            border-radius: 12px;
+            background-color: #38b6ff;
+            color: white;
+            font-weight: 700;
+            font-size: 15px;
+            cursor: pointer;
+            transition: filter .15s ease, transform .1s ease;
+        }
+
+        .form-criar-projeto #publicar:hover {
+            filter: brightness(1.08);
+        }
+
+        .form-criar-projeto #publicar:active {
+            transform: translateY(1px);
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="header">
+            <ul class="nav1">
+                <img src="../Imagens/AraraPostLogo.png" alt="" class="logo">
+                <li><a href="index.html">Início</a></li>
+                <li><a href="explorar.html">Explorar</a></li>
+                <li><a href="criarProjeto.html">Criar</a></li>
+                <li><a href="">Sobre nós</a></li>
+            </ul>
+
+            <input class="searchBar" type="text" placeholder="Pesquisar projeto...">
+
+            <ul class="nav2">
+                <li><a href="login.html"><button class="login" id="login">Entrar</button></a></li>
+                <li><a href="cadastro.html"><button class="cadastro" id="cadastro">Cadastrar</button></a></li>
+                <li><a href="perfil.html"><img src="../Imagens/perfil.png" alt="" style="height: 6vh;"></a></li>
+                <li><button class="darkMode" id="darkMode"><img src="../Imagens/DarkMode.png" alt=""
+                            style="height: 5vh;"></button></li>
+            </ul>
+        </div>
+        <svg class="header1" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+            <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+        </svg>
+        <svg class="header2" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+            <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+        </svg>
+        <svg class="header3" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+            <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+        </svg>
+    </header>
+
+    <section class="body-CadastroLogin">
+        <main class="main-CadastroLogin">
+            <div class="esq">
+                <h1 id="title-esq">Pronto pra publicar?</h1>
+                <p id="text1">Mostre pro AraraPost o que você andou construindo. Capa, título, descrição e os links
+                    do projeto — tudo em um só lugar.</p>
+                <p id="text2">Só quer dar uma olhada primeiro?</p>
+                <a href="explorar.html"><button id="entrar">Explorar</button></a>
+            </div>
+
+            <div class="dir">
+                <h1 id="title-dir">Criar Projeto</h1>
+                <a href="explorar.html" id="text3">Voltar</a>
+
+                <form id="formCriarProjeto" class="form-criar-projeto">
+                    <label for="projetoCapaInput" id="projetoCapaPreview" class="capa-upload">
+                        <span id="projetoCapaPlaceholder">Clique para escolher a capa do projeto</span>
+                    </label>
+                    <input type="file" id="projetoCapaInput" accept="image/*" class="visually-hidden" style="display:none;" />
+
+                    <ul class="inputs">
+                        <li>
+                            <label for="projeto-titulo-input" class="campo-label">Título</label>
+                            <input id="projeto-titulo-input" type="text" placeholder="Dê um nome pro seu projeto" required>
+                        </li>
+                        <li>
+                            <label for="projeto-descricao-input" class="campo-label">Descrição</label>
+                            <textarea id="projeto-descricao-input" placeholder="Conte do que se trata o projeto..." required></textarea>
+                        </li>
+                        <li>
+                            <label for="projeto-tags-input" class="campo-label">Tags</label>
+                            <input id="projeto-tags-input" type="text" placeholder="ex: design, jogo, front-end">
+                        </li>
+                    </ul>
+
+                    <div class="links-projeto">
+                        <label class="campo-label">Links do projeto</label>
+                        <ul class="inputs" id="projetoLinksList">
+                            <li class="link-row">
+                                <input type="url" placeholder="https://...">
+                                <button type="button" class="remove-link-btn" aria-label="Remover link">×</button>
+                            </li>
+                        </ul>
+                        <button type="button" id="projetoAddLinkBtn" class="add-link-btn">+ Adicionar link</button>
+                    </div>
+
+                    <button type="submit" id="publicar">Publicar</button>
+                </form>
+            </div>
+        </main>
+    </section>
+
+    <footer>
+        <div class="ondasFooter">
+            <svg class="footer1" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+            </svg>
+            <svg class="footer2" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+            </svg>
+            <svg class="footer3" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+            </svg>
+        </div>
+        <div id="footerContent">
+            <div id="topFooterContent">
+                <ul id="footerItems">
+                    <li><a href="#">Ajuda</a></li>
+                    <li><a href="#">Feedback</a></li>
+                    <li><a href="#">Privacidade</a></li>
+                    <li><a href="#">Termos</a></li>
+                </ul>
+                <hr id="footerLine">
+            </div>
+            <div id="bottomFooterContent">
+                <span>©2026 Ararapost</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="../JS/criarProjeto.js"></script>
+</body>
+
+</html>
