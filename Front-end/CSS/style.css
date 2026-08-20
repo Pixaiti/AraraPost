@@ -301,7 +301,7 @@ header {
 
 /* <COUNTEUDO-EXPLORAR> */
 
-.conteudo{
+.conteudo-exp{
     width: 100vw;
     height: auto;
     display: flex;
@@ -352,7 +352,7 @@ header {
 
 .swiper {
     position: relative;
-    margin-top: 10vh;
+    margin-top: 5vh;
     width: 85vw;
     margin-bottom: 10vh;
     display: flex;
@@ -421,6 +421,7 @@ header {
 
 .swiper-button-prev,
 .swiper-button-next {
+    user-select: none;
     top: 50% !important;
     transform: translateY(-50%);
 }
@@ -639,6 +640,33 @@ input::placeholder{
 }
 
 /* </CADASTRO> */
+
+/* <PERFIL> */
+.conteudo-perfil {
+    margin-top: 75vh;
+    width: 100vw;
+    height: auto;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-direction: column;
+}
+
+#projetosCurtidos .swiper-pagination {
+    display: flex;
+    width: 25vw !important;
+    justify-content: space-around;
+    margin-left: 30vw;
+}
+
+#meusProjetos .swiper-pagination {
+    display: flex;
+    width: 25vw !important;
+    justify-content: space-around;
+    margin-left: 30vw;
+}
+
+/* </PERFIL> */
 
 /* <FOOTER> */
 
