@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.css" />
+    <link rel="stylesheet" href="../CSS/style.css">
+    <link rel="stylesheet" href="../CSS/novas-paginas.css">
+    <title>AraraPost - Projeto</title>
+</head>
+
+<body>
+    <header>
+
+        <div class="header">
+            <ul class="nav1">
+                <img src="../Imagens/AraraPostLogo.png" alt="" class="logo">
+                <li><a href="../../index.html">Início</a></li>
+                <li><a href="explorar.html">Explorar</a></li>
+                <li><a href="criarProjeto.html">Criar</a></li>
+                <li><a href="">Sobre nós</a></li>
+            </ul>
+
+            <input class="searchBar" type="text" placeholder="Pesquisar projeto...">
+
+            <ul class="nav2">
+                <li><a href="login.html"><button class="login" id="login">Entrar</button></a></li>
+                <li><a href="cadastro.html"><button class="cadastro" id="cadastro">Cadastrar</button></a></li>
+                <li><a href="perfil.html"><img src="../Imagens/perfil.png" alt="" style="height: 6vh;"></a></li>
+                <li><button class="darkMode" id="darkMode"><img src="../Imagens/DarkMode.png" alt=""
+                            style="height: 5vh;"></button></li>
+            </ul>
+
+        </div>
+        <svg class="header1" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+            <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+        </svg>
+
+        <svg class="header2" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+            <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+        </svg>
+
+        <svg class="header3" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+            <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+        </svg>
+    </header>
+
+    <main class="main-explorar">
+        <div class="wave0-explorar"></div>
+
+        <section class="waves">
+            <svg class="wave1-explorar" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+            </svg>
+
+            <svg class="wave2-explorar" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+            </svg>
+
+            <svg class="wave3-explorar" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+            </svg>
+        </section>
+
+        <!-- Conteúdo do projeto -->
+        <section class="conteudo">
+
+            <div class="projeto-hero">
+                <div class="projeto-hero-capa">
+                    <img id="projetoCapa" src="../Wireframes/X.webp" alt="">
+                </div>
+
+                <div class="projeto-hero-info">
+                    <h1 class="title" id="projetoTitulo" style="text-align:left;">Título do projeto</h1>
+
+                    <div class="projeto-autor">
+                        <img src="../Imagens/perfil.png" alt="">
+                        <span>Publicado por <strong id="projetoAutor">usuário</strong></span>
+                        <span id="projetoData" class="projeto-data"></span>
+                    </div>
+
+                    <p id="projetoDescricao" class="projeto-descricao">
+                        Descrição do projeto...
+                    </p>
+
+                    <div class="projeto-tags" id="projetoTags"></div>
+
+                    <div class="projeto-metricas">
+                        <span><i class="fa-icon">👁</i> <span id="projetoViews">0</span> visualizações</span>
+                        <span><i class="fa-icon">❤</i> <span id="projetoCurtidas">0</span> curtidas</span>
+                    </div>
+
+                    <div class="projeto-acoes">
+                        <button id="btnCurtir" class="btn-curtir">Curtir</button>
+                        <button id="btnCompartilhar" class="btn-compartilhar">Compartilhar</button>
+                    </div>
+                </div>
+            </div>
+
+            <h1 class="title">Links e recursos</h1>
+            <div class="projeto-recursos" id="projetoRecursos"></div>
+
+            <h1 class="title">Projetos parecidos</h1>
+            <div id="projetosGoonersRelacionados" class="swiper">
+                <div id="projetos-gooners-relacionados" class="swiper-wrapper"></div>
+                <div class="swiper-pagination"></div>
+
+                <div class="swiper-button-prev"></div>
+                <div class="swiper-button-next"></div>
+            </div>
+
+        </section>
+    </main>
+
+    <footer>
+        <div class="ondasFooter">
+            <svg class="footer1" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+            </svg>
+
+            <svg class="footer2" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+            </svg>
+
+            <svg class="footer3" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
+                <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
+            </svg>
+        </div>
+        <div id="footerContent">
+            <div id="topFooterContent">
+                <ul id="footerItems">
+                    <li><a href="#">Ajuda</a></li>
+                    <li><a href="#">Feedback</a></li>
+                    <li><a href="#">Privacidade</a></li>
+                    <li><a href="#">Termos</a></li>
+                </ul>
+                <hr id="footerLine">
+            </div>
+
+            <div id="bottomFooterContent">
+                <span>©2026 Ararapost</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/swiper@12/swiper-bundle.min.js"></script>
+    <script src="../JS/swiper.js"></script>
+    <script src="../JS/projetoView.js"></script>
+</body>
+
+</html>

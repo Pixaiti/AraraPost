@@ -53,37 +53,37 @@ for (let i = 1; i <= 10; i++) {
 
 listaProjetosGooners1.forEach(projeto =>{
     htmlGooners1 += `
-        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><img src="${projeto.capa}" alt=""></div>
+        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><a href="./vizualizarProjeto.html"><img src="${projeto.capa}" alt=""></a></div>
     `
 })
 
 listaProjetosGooners2.forEach(projeto => {
     htmlGooners2 += `
-        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><img src="${projeto.capa}" alt=""></div>
+        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><a href="./vizualizarProjeto.html"><img src="${projeto.capa}" alt=""></a></div>
     `
 })
 
 listaMeusProjetos.forEach(projeto => {
     htmlMeusProjetos += `
-        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><img src="${projeto.capa}" alt=""></div>
+        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><a href="./vizualizarProjeto.html"><img src="${projeto.capa}" alt=""></a></div>
     `
 })
 
 listaProjetosCurtidos.forEach(projeto => {
     htmlCurtidos += `
-        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><img src="${projeto.capa}" alt=""></div>
+        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><a href="./vizualizarProjeto.html"><img src="${projeto.capa}" alt=""></a></div>
     `
 })
 
 listaProjetosRecomendados.forEach(projeto => {
     htmlRecomendados += `
-        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><img src="${projeto.indexCapa}" alt=""></div>
+        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><a href="./Front-end/HTML/vizualizarProjeto.html"><img src="${projeto.indexCapa}" alt=""></a></div>
     `
 })
 
 listaProjetosDestaque.forEach(projeto =>{
     htmlDestaque += `
-        <div class="swiper-slide destaque${projeto.idProjeto}" data-project-id="${projeto.idProjeto}"><img src="${projeto.indexCapa}" alt=""></div>
+        <div class="swiper-slide destaque${projeto.idProjeto}" data-project-id="${projeto.idProjeto}"><a href="./Front-end/HTML/vizualizarProjeto.html"><img src="${projeto.indexCapa}" alt=""></a></div>
     `
 })
 
