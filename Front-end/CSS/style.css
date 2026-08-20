@@ -125,7 +125,7 @@ header {
     display: flex;
     align-items: center;
     padding-left: 5vw;
-    margin-top: 6vh;
+    margin-top: 3vh;
     position: absolute;
     top: 4vh;
     background-color: var(--verde);
