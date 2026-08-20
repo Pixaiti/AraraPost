@@ -681,7 +681,7 @@ footer {
 }
 
 .footer1 {
-    height: 16vh;
+    height: 20vh;
     position: absolute;
     bottom: 0vh;
     width: 100%;
@@ -691,7 +691,7 @@ footer {
 }
 
 .footer2 {
-    height: 15vh;
+    height: 20vh;
     position: absolute;
     bottom: 3vh;
     left: 0;
@@ -702,7 +702,7 @@ footer {
 }
 
 .footer3 {
-    height: 15vh;
+    height: 20vh;
     position: absolute;
     bottom: 5vh;
     left: 0;
