@@ -239,7 +239,7 @@ header {
     padding: 1vh;
     border: none;
     border-radius: 1vw;
-    background-image: url('/Imagens/lupa.png');
+    background-image: url('../Imagens/lupa.png');
     background-size: 2vh;
     background-repeat: no-repeat;
     background-position: 31vw;
@@ -366,6 +366,8 @@ header {
 }
 
 .swiper-slide {
+    position: relative;
+    z-index: 1;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -373,13 +375,53 @@ header {
     padding-right: 3vw;
 }
 
-.swiper-slide > a > img {
-    border: 1px solid var(--Preto50);
-    border-radius: 10px;
+.views-curtidas {
+    position: relative;
+    z-index: 10;
+    margin-bottom: 10vh;
     width: 20vw;
-    max-height: 25vh;
+    height: 25vh;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.views-curtidas img {
+    position: relative;
+    z-index: 1;
+    border: 1px solid var(--Preto50);
     border-radius: 15px;
-    margin-bottom: 7vh;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.info-overlay {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(0, 0, 0, 0.25);
+    display: flex;
+    justify-content: space-around;
+    align-items: flex-end;
+    padding: 2vh;
+    height: 100%;
+    opacity: 0;
+    transition: 0.3s ease-in-out;
+    z-index: 2;
+}
+
+.views-curtidas:hover .info-overlay {
+    opacity: 1;
+}
+
+.view-item,
+.like-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5vw;
+    color: white;
+    font-size: 1rem;
 }
 
 #projetosGooners1 .swiper-pagination {
@@ -551,10 +593,6 @@ li {
     border-radius: 1vh;
 }
 
-input::placeholder {
-    padding-left: 1.5vw;
-}
-
 #email-input {
     background-image: url('../Imagens/email.png');
     background-size: 5vh;
@@ -720,12 +758,11 @@ input::placeholder {
     ul {
         display: flex;
         justify-content: space-between;
-        align-items: center;
         padding-left: 1vw;
         padding-right: 1vw;
 
-        li {
-            margin-bottom: 4vh;
+        .conteudo-lista {
+            margin-bottom: 2vh;
         }
     }
 }
@@ -740,12 +777,12 @@ input::placeholder {
 #criador {
     display: flex;
     align-items: center;
-    
+
     img {
         height: 5vh;
         margin-right: 0.5vw;
     }
-    
+
     b {
         margin-right: 0.25vw;
     }
@@ -755,16 +792,63 @@ input::placeholder {
     text-align: justify;
 }
 
+.tags-estagio {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 4vh;
+}
+
+#estagio {
+    margin-right: 5vw;
+    background-color: var(--verde);
+    padding: 5px;
+    border-radius: 10px;
+}
+
 .tags {
+    width: 65%;
+    font-size: 0.95rem;
     margin-left: 0.5vw;
     margin-right: 0.5vw;
     color: white;
     display: flex;
-    justify-content: space-around;
+    justify-content: space-between;
+    align-items: center;
+
     li {
-        background-color: #44C4FF;
+        background-color: var(--azul);
         padding: 5px;
         border-radius: 10px;
+    }
+}
+
+.popularidade-atualização {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.popularidade {
+    width: 35%;
+    margin-left: 0.5vw;
+    margin-right: 0.5vw;
+    display: flex;
+    justify-content: space-around;
+    align-items: center;
+}
+
+.datas {
+    display: flex;
+    flex-direction: column;
+    font-size: 0.8rem;
+    text-align: justify;
+    width: 30%;
+
+    li {
+        display: flex;
+        justify-content: space-between;
     }
 }
 
@@ -792,9 +876,122 @@ input::placeholder {
     }
 }
 
+/* </PROJETO ABERTO> */
 
+/* <CRIAR PROJETO> */
 
-/* <PROJETO ABERTO> */
+#input-capa-projeto {
+    width: 30vw;
+    height: 50vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    border: 3px dashed var(--Preto50);
+    border-radius: 10px;
+
+    img {
+        height: 50%;
+        width: 50%;
+    }
+}
+
+#procurar-btn {
+    border-style: solid;
+    font-size: 1rem;
+    padding: 1vh;
+    background-color: var(--verde);
+    color: var(--Preto);
+    border-color: var(--Preto);
+    border-radius: 10px;
+    cursor: pointer;
+    margin-top: 2vh;
+}
+
+.input-capa-projeto-text {
+    margin-top: 2vh;
+}
+
+#input-titulo {
+    font-size: 1.5rem;
+    border-radius: 10px;
+    border: 1px solid black;
+}
+
+#input-tipo {
+    border-radius: 10px;
+    font-size: 1rem;
+}
+
+#input-descricao {
+    font-size: 1.1rem;
+    height: 20vh;
+    width: 330%;
+    margin-bottom: 2vh;
+    border-radius: 10px;
+    margin-top: 2vh;
+    padding: 0.5vw;
+}
+
+#container-tags {
+    width: 80%;
+    font-size: 0.87rem;
+    margin-left: 0.5vw;
+    color: white;
+    display: flex;
+    justify-content: flex-start;
+    gap: 0.5vw;
+    align-items: center;
+}
+
+.tag-escolhida {
+    background-color: var(--azul);
+    padding: 5px;
+    border-radius: 10px;
+}
+
+.select {
+    border-radius: 10px;
+}
+
+#input-estagio {
+    margin-right: 0.5vw;
+    padding: 5px;
+    border-radius: 10px;
+    font-size: 1rem;
+    background-color: transparent;
+}
+
+#input-estagio:valid {
+    background-color: var(--verde);
+}
+
+#input-estagio option {
+    background-color: #ffffff;
+    color: var(--Preto);
+}
+
+input::placeholder {
+    padding-left: 0.5vw;
+}
+
+#lista-links {
+    height: 8vw;
+    width: 8vw;
+    border-radius: 15px;
+    border: 1px dashed var(--Preto50);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+
+    img {
+        height: 50%;
+        width: 50%;
+    }
+}
+
+/* </CRIAR PROJETO> */
 
 /* <FOOTER> */
 

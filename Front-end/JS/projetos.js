@@ -1,5 +1,5 @@
 class projeto {
-    constructor(idProjeto, tipo, estagio, dataPublicacao, dataAtualizacao, numeroVizualizacoes, numeroCurtidas, situacaoProjeto, titulo, descricao, capa, indexCapa){
+    constructor(idProjeto, tipo, estagio, dataPublicacao, dataAtualizacao, numeroVizualizacoes, numeroCurtidas, situacaoProjeto, titulo, descricao, capa, indexCapa) {
         this.idProjeto = idProjeto
         this.tipo = tipo
         this.estagio = estagio
@@ -36,8 +36,30 @@ let htmlRecomendados = ""
 let htmlMeusProjetos = ""
 let htmlCurtidos = ""
 
-for (let i = 1; i <= 10; i++) {
-    const novoProjeto = new projeto(
+let novoProjeto = new projeto(
+    1,
+    'Projeto Institucional',
+    'Árvore',
+    '22/08/2026',
+    '22/08/2026',
+    '413',
+    '314',
+    'Ativo',
+    'Merdassauro',
+    'Em certo dia em uma chamada eu fui iluminado pela criatividade enquanto falavamos sobre dinossauros. Nesse dia eu lembrei da existência de uma espécie chamada "Mosassauros" ou algo do tipo, esse ser tem um formato similar a um cocô flutuante. Eu falei para meus amigos "Meu dinossauro favorito é o merdassauro". Eles ficaram ligeiramente confusos. Eu abri o aplicativo "Paint" e então adicionei um titulo à imagem, "Merdassauro".',
+    "../Wireframes/MERDASSAURO.png",
+    "./Front-end/Wireframes/MERDASSAURO.png"
+)
+
+listaProjetosGooners1.push(novoProjeto)
+listaProjetosGooners2.push(novoProjeto)
+listaProjetosRecomendados.push(novoProjeto)
+listaMeusProjetos.push(novoProjeto)
+listaProjetosCurtidos.push(novoProjeto)
+listaProjetosDestaque.push(novoProjeto)
+
+for (let i = 2; i <= 10; i++) {
+    novoProjeto = new projeto(
         i, i, i, i, i, i, i, i, i, i, "../Wireframes/X.webp", "./Front-end/Wireframes/X.webp"
     )
 
@@ -51,40 +73,124 @@ for (let i = 1; i <= 10; i++) {
     }
 }
 
-listaProjetosGooners1.forEach(projeto =>{
+listaProjetosGooners1.forEach(projeto => {
     htmlGooners1 += `
-        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><a href="./vizualizarProjeto.html"><img src="${projeto.capa}" alt=""></a></div>
+        <div class="swiper-slide" data-project-id="${projeto.idProjeto}">
+            <div class="views-curtidas">
+                <a href="./vizualizarProjeto.html">
+                    <img src="${projeto.capa}" alt="">
+                    <div class="info-overlay">
+                        <div class="view-item">
+                            <span>👀${projeto.numeroVizualizacoes}</span>
+                        </div>
+                        <div class="like-item">
+                            <span>❤️${projeto.numeroCurtidas}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
     `
 })
 
 listaProjetosGooners2.forEach(projeto => {
     htmlGooners2 += `
-        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><a href="./vizualizarProjeto.html"><img src="${projeto.capa}" alt=""></a></div>
+        <div class="swiper-slide" data-project-id="${projeto.idProjeto}">
+            <div class="views-curtidas">
+                <a href="./vizualizarProjeto.html">
+                    <img src="${projeto.capa}" alt="">
+                    <div class="info-overlay">
+                        <div class="view-item">
+                            <span>👀${projeto.numeroVizualizacoes}</span>
+                        </div>
+                        <div class="like-item">
+                            <span>❤️${projeto.numeroCurtidas}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
     `
 })
 
 listaMeusProjetos.forEach(projeto => {
     htmlMeusProjetos += `
-        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><a href="./vizualizarProjeto.html"><img src="${projeto.capa}" alt=""></a></div>
-    `
+        <div class="swiper-slide" data-project-id="${projeto.idProjeto}">
+            <div class="views-curtidas">
+                <a href="./vizualizarProjeto.html">
+                    <img src="${projeto.capa}" alt="">
+                    <div class="info-overlay">
+                        <div class="view-item">
+                            <span>👀${projeto.numeroVizualizacoes}</span>
+                        </div>
+                        <div class="like-item">
+                            <span>❤️${projeto.numeroCurtidas}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        `
 })
 
 listaProjetosCurtidos.forEach(projeto => {
     htmlCurtidos += `
-        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><a href="./vizualizarProjeto.html"><img src="${projeto.capa}" alt=""></a></div>
-    `
+        <div class="swiper-slide" data-project-id="${projeto.idProjeto}">
+            <div class="views-curtidas">
+                <a href="./vizualizarProjeto.html">
+                    <img src="${projeto.capa}" alt="">
+                    <div class="info-overlay">
+                        <div class="view-item">
+                            <span>👀${projeto.numeroVizualizacoes}</span>
+                        </div>
+                        <div class="like-item">
+                            <span>❤️${projeto.numeroCurtidas}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        `
 })
 
 listaProjetosRecomendados.forEach(projeto => {
     htmlRecomendados += `
-        <div class="swiper-slide" data-project-id="${projeto.idProjeto}"><a href="./Front-end/HTML/vizualizarProjeto.html"><img src="${projeto.indexCapa}" alt=""></a></div>
+        <div class="swiper-slide" data-project-id="${projeto.idProjeto}">
+            <div class="views-curtidas">
+                <a href="./Front-end/HTML/vizualizarProjeto.html">
+                    <img src="${projeto.indexCapa}" alt="">
+                    <div class="info-overlay">
+                        <div class="view-item">
+                            <span>👀${projeto.numeroVizualizacoes}</span>
+                        </div>
+                        <div class="like-item">
+                            <span>❤️${projeto.numeroCurtidas}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
     `
 })
 
-listaProjetosDestaque.forEach(projeto =>{
+listaProjetosDestaque.forEach(projeto => {
     htmlDestaque += `
-        <div class="swiper-slide destaque${projeto.idProjeto}" data-project-id="${projeto.idProjeto}"><a href="./Front-end/HTML/vizualizarProjeto.html"><img src="${projeto.indexCapa}" alt=""></a></div>
-    `
+        <div class="swiper-slide" data-project-id="${projeto.idProjeto}">
+            <div class="views-curtidas">
+                <a href="./Front-end/HTML/vizualizarProjeto.html">
+                    <img src="${projeto.indexCapa}" alt="">
+                    <div class="info-overlay">
+                        <div class="view-item">
+                            <span>👀${projeto.numeroVizualizacoes}</span>
+                        </div>
+                        <div class="like-item">
+                            <span>❤️${projeto.numeroCurtidas}</span>
+                        </div>
+                    </div>
+                </a>
+            </div>
+        </div>
+        `
 })
 
 if (projetosGooners1) projetosGooners1.innerHTML = htmlGooners1
