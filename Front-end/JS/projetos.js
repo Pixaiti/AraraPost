@@ -15,22 +15,22 @@ class projeto {
     }
 }
 
-const projetosGooners1 = document.getElementById("projetos-gooners1")
-const projetosGooners2 = document.getElementById("projetos-gooners2")
+const projetosPopular = document.getElementById("projetos-popular")
+const projetosRecentes = document.getElementById("projetos-recentes")
 const projetosDestaque = document.getElementById("projetos-destaque")
 const projetosRecomendados = document.getElementById("projetos-recomendados")
 const meusProjetos = document.getElementById("meus-projetos")
 const projetosCurtidos = document.getElementById("projetos-curtidos")
 
-const listaProjetosGooners1 = []
-const listaProjetosGooners2 = []
+const listaProjetosPopular = []
+const listaProjetosRecentes = []
 const listaProjetosDestaque = []
 const listaProjetosRecomendados = []
 const listaMeusProjetos = []
 const listaProjetosCurtidos = []
 
-let htmlGooners1 = ""
-let htmlGooners2 = ""
+let htmlPopular = ""
+let htmlRecentes = ""
 let htmlDestaque = ""
 let htmlRecomendados = ""
 let htmlMeusProjetos = ""
@@ -51,8 +51,8 @@ let novoProjeto = new projeto(
     "./Front-end/Wireframes/MERDASSAURO.png"
 )
 
-listaProjetosGooners1.push(novoProjeto)
-listaProjetosGooners2.push(novoProjeto)
+listaProjetosPopular.push(novoProjeto)
+listaProjetosRecentes.push(novoProjeto)
 listaProjetosRecomendados.push(novoProjeto)
 listaMeusProjetos.push(novoProjeto)
 listaProjetosCurtidos.push(novoProjeto)
@@ -63,8 +63,8 @@ for (let i = 2; i <= 10; i++) {
         i, i, i, i, i, i, i, i, i, i, "../Wireframes/X.webp", "./Front-end/Wireframes/X.webp"
     )
 
-    listaProjetosGooners1.push(novoProjeto)
-    listaProjetosGooners2.push(novoProjeto)
+    listaProjetosPopular.push(novoProjeto)
+    listaProjetosRecentes.push(novoProjeto)
     listaProjetosRecomendados.push(novoProjeto)
     listaMeusProjetos.push(novoProjeto)
     listaProjetosCurtidos.push(novoProjeto)
@@ -73,8 +73,8 @@ for (let i = 2; i <= 10; i++) {
     }
 }
 
-listaProjetosGooners1.forEach(projeto => {
-    htmlGooners1 += `
+listaProjetosPopular.forEach(projeto => {
+    htmlPopular += `
         <div class="swiper-slide" data-project-id="${projeto.idProjeto}">
             <div class="views-curtidas">
                 <a href="./vizualizarProjeto.html">
@@ -93,8 +93,8 @@ listaProjetosGooners1.forEach(projeto => {
     `
 })
 
-listaProjetosGooners2.forEach(projeto => {
-    htmlGooners2 += `
+listaProjetosRecentes.forEach(projeto => {
+    htmlRecentes += `
         <div class="swiper-slide" data-project-id="${projeto.idProjeto}">
             <div class="views-curtidas">
                 <a href="./vizualizarProjeto.html">
@@ -193,8 +193,8 @@ listaProjetosDestaque.forEach(projeto => {
         `
 })
 
-if (projetosGooners1) projetosGooners1.innerHTML = htmlGooners1
-if (projetosGooners2) projetosGooners2.innerHTML = htmlGooners2
+if (projetosPopular) projetosPopular.innerHTML = htmlPopular
+if (projetosRecentes) projetosRecentes.innerHTML = htmlRecentes
 if (projetosRecomendados) projetosRecomendados.innerHTML = htmlRecomendados
 if (projetosDestaque) projetosDestaque.innerHTML = htmlDestaque
 if (projetosCurtidos) projetosCurtidos.innerHTML = htmlCurtidos

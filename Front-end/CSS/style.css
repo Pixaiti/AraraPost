@@ -436,7 +436,7 @@ header {
     font-size: 1rem;
 }
 
-#projetosGooners1 .swiper-pagination {
+#projetosPopular .swiper-pagination {
     display: flex;
     width: 25vw !important;
     justify-content: space-around;
@@ -444,7 +444,7 @@ header {
     cursor: pointer;
 }
 
-#projetosGooners2 .swiper-pagination {
+#projetosRecentes .swiper-pagination {
     display: flex;
     width: 25vw !important;
     justify-content: space-around;
@@ -610,7 +610,7 @@ li {
     background-size: 5vh;
     background-position: 0.4vw;
     background-repeat: no-repeat;
-    padding-left: 2vw;
+    padding-left: 3vw;
 }
 
 #senha-input {
@@ -618,7 +618,7 @@ li {
     background-size: 5vh;
     background-position: 0.4vw;
     background-repeat: no-repeat;
-    padding-left: 2vw;
+    padding-left: 3vw;
 }
 
 #cadastrar {
@@ -684,7 +684,7 @@ li {
     background-size: 5vh;
     background-position: 0.4vw;
     background-repeat: no-repeat;
-    padding-left: 2vw;
+    padding-left: 3vw;
 }
 
 #apelido-input:focus::placeholder {
