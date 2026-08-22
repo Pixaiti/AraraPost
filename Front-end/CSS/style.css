@@ -144,6 +144,7 @@ header {
     top: 40vh;
     height: 15vh;
     width: 100vw;
+    pointer-events: none;
     z-index: 96;
 }
 
@@ -153,6 +154,7 @@ header {
     fill: var(--verde50);
     height: 15vh;
     width: 100vw;
+    pointer-events: none;
     z-index: 95;
 }
 
@@ -162,6 +164,7 @@ header {
     fill: var(--verde25);
     height: 15vh;
     width: 100vw;
+    pointer-events: none;
     z-index: 94;
 }
 
@@ -171,6 +174,7 @@ header {
     background-color: var(--verde);
     height: 10vh;
     width: 100vw;
+    pointer-events: none;
     z-index: 97;
 }
 
@@ -181,6 +185,7 @@ header {
     height: 15vh;
     width: 100vw;
     z-index: 96;
+    pointer-events: none;
 }
 
 .wave2-explorar {
@@ -189,6 +194,7 @@ header {
     fill: var(--verde50);
     height: 15vh;
     width: 100vw;
+    pointer-events: none;
     z-index: 95;
 }
 
@@ -199,6 +205,7 @@ header {
     height: 15vh;
     width: 100vw;
     z-index: 94;
+    pointer-events: none;
 }
 
 .logo {
@@ -919,11 +926,18 @@ li {
     font-size: 1.5rem;
     border-radius: 10px;
     border: 1px solid black;
+    padding-left: 0.5vw;
 }
 
 #input-tipo {
+    height: 100%;
     border-radius: 10px;
-    font-size: 1rem;
+    font-size: 1rem;    
+}
+
+#tipo {
+    position: relative;
+    z-index: ;
 }
 
 #input-descricao {
@@ -972,10 +986,6 @@ li {
 #input-estagio option {
     background-color: #ffffff;
     color: var(--Preto);
-}
-
-input::placeholder {
-    padding-left: 0.5vw;
 }
 
 #lista-links {
