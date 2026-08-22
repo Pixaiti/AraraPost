@@ -598,6 +598,7 @@ li {
     background-size: 5vh;
     background-position: 0.4vw;
     background-repeat: no-repeat;
+    padding-left: 2vw;
 }
 
 #senha-input {
@@ -605,6 +606,7 @@ li {
     background-size: 5vh;
     background-position: 0.4vw;
     background-repeat: no-repeat;
+    padding-left: 2vw;
 }
 
 #cadastrar {
@@ -670,6 +672,7 @@ li {
     background-size: 5vh;
     background-position: 0.4vw;
     background-repeat: no-repeat;
+    padding-left: 2vw;
 }
 
 #apelido-input:focus::placeholder {
