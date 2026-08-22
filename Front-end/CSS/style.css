@@ -92,6 +92,7 @@ header {
     height: 15vh;
     width: 100%;
     z-index: 100;
+    pointer-events: none;
 }
 
 .header2 {
@@ -101,6 +102,7 @@ header {
     height: 15vh;
     width: 100%;
     z-index: 99;
+    pointer-events: none;
 }
 
 .header3 {
@@ -110,6 +112,7 @@ header {
     height: 15vh;
     width: 100%;
     z-index: 98;
+    pointer-events: none;
 }
 
 .wave0 {
@@ -119,6 +122,7 @@ header {
     height: 35vh;
     width: 100vw;
     z-index: 97;
+    pointer-events: none;
 }
 
 .wave0-info {
@@ -132,6 +136,7 @@ header {
     height: 30vh;
     width: 100vw;
     z-index: 9999;
+    pointer-events: none;
 }
 
 #perfil-title {
@@ -334,7 +339,7 @@ header {
     font-size: 1.2rem;
 }
 
-.recado>p>a {
+.recado > p > a {
     color: #f2fbff;
 }
 
@@ -459,8 +464,8 @@ header {
     height: auto;
     background: transparent !important;
     transition: ease-in-out 0.2s;
-    color: var(--verde);
     cursor: pointer;
+    color: var(--Preto);
 }
 
 .numero-active {
