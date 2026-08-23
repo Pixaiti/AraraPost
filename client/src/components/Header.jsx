@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import logo from "../assets/imagens/AraraPostLogo.png";
-import imgPerfil from "../assets/imagens/perfil.png";
-import imgDarkMode from "../assets/imagens/DarkMode.png";
+import logo from "../assets/Imagens/AraraPostLogo.png";
+import imgPerfil from "../assets/Imagens/perfil.png";
+import imgDarkMode from "../assets/Imagens/DarkMode.png";
 import AuthModal from "./AuthModal";
  
 function Header() {
