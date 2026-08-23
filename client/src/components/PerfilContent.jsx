@@ -6,7 +6,7 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
-import imgPerfil from "../assets/imagens/perfil.png";
+import imgPerfil from "../assets/Imagens/perfil.png";
  
 function PerfilContent() {
     const [projetos, setProjetos] = useState([]);
