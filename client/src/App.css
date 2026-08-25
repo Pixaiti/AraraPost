@@ -18,13 +18,15 @@
 }
 
 * {
-    padding: 0px;
-    margin: 0px;
+    padding: 0;
+    margin: 0;
     box-sizing: border-box;
     font-family: 'Fustat';
 }
 
 body {
+    padding: 0;
+    margin: 0;
     overflow-x: hidden;
 }
 
@@ -1042,7 +1044,7 @@ li {
 }
 
 #input-titulo {
-    font-size: 1.5rem;
+    font-size: 1.3rem;
     border-radius: 10px;
     border: 1px solid black;
     padding-left: 0.5vw;

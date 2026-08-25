@@ -135,7 +135,7 @@ function CriarProjetoContent() {
                                     <input
                                         id="input-titulo"
                                         type="text"
-                                        placeholder="Coloque seu titulo aqui"
+                                        placeholder="Insira seu titulo aqui"
                                         value={titulo}
                                         onChange={(e) => setTitulo(e.target.value)}
                                     />
