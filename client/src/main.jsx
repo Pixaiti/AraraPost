@@ -5,6 +5,7 @@ import App from './App'
 import Explorar from './pages/Explorar'
 import VisualizarProjeto from './pages/VisualizarProjeto'
 import CriarProjeto from './pages/CriarProjeto'
+import SobreNos from './pages/SobreNos'
 import Perfil from './pages/Perfil'
 import NotFoundPage from './pages/NotFoundPage'
  
@@ -13,6 +14,7 @@ const router = createBrowserRouter([
   { path: "/explorar", element: <Explorar /> },
   { path: "/vizualizarProjeto/:id", element: <VisualizarProjeto /> },
   { path: "/criar-projeto", element: <CriarProjeto /> },
+  { path: "/sobre", element: <SobreNos /> },
   { path: "/perfil", element: <Perfil /> },
   { path: "*", element: <NotFoundPage /> }
 ]);
