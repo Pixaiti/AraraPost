@@ -7,6 +7,10 @@ import VisualizarProjeto from './pages/VisualizarProjeto'
 import CriarProjeto from './pages/CriarProjeto'
 import SobreNos from './pages/SobreNos'
 import Perfil from './pages/Perfil'
+import Ajuda from './pages/Ajuda'
+import Feedback from './pages/Feedback'
+import Privacidade from './pages/Privacidade'
+import TermosDeUso from './pages/TermosDeUso'
 import NotFoundPage from './pages/NotFoundPage'
  
 const router = createBrowserRouter([
@@ -16,6 +20,10 @@ const router = createBrowserRouter([
   { path: "/criar-projeto", element: <CriarProjeto /> },
   { path: "/sobre", element: <SobreNos /> },
   { path: "/perfil", element: <Perfil /> },
+  { path: "/ajuda", element: <Ajuda /> },
+  { path: "/feedback", element: <Feedback /> },
+  { path: "/termos", element: <TermosDeUso /> },
+  { path: "/privacidade", element: <Privacidade /> },
   { path: "*", element: <NotFoundPage /> }
 ]);
  

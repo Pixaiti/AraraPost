@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 function Footer() {
     return (
         <>
@@ -17,11 +19,12 @@ function Footer() {
             </div>
             <div id="footerContent">
                 <div id="topFooterContent">
+                    
                     <ul id="footerItems">
-                        <li><a href="./Front-end/HTML/#">Ajuda</a></li>
-                        <li><a href="./Front-end/HTML/#">Feedback</a></li>
-                        <li><a href="./Front-end/HTML/#">Privacidade</a></li>
-                        <li><a href="./Front-end/HTML/#">Termos</a></li>
+                        <li><Link to="/ajuda">Ajuda</Link></li>
+                        <li><Link to="/feedback">Feedback</Link></li>
+                        <li><Link to="/privacidade">Privacidade</Link></li>
+                        <li><Link to="/termos">Termos</Link></li>
                     </ul>
                     <hr id="footerLine"/>
                 </div>

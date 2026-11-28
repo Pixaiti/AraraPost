@@ -1296,3 +1296,215 @@ footer {
 /* Adicionar projeto header */
 
 /* SobreNosContent */
+
+.main-sobre-nos {
+    color: var(--Preto);
+    margin-top: 30vh;
+}
+
+.sobreNosTitle {
+    width: fit-content;
+    margin-top: 2vh;
+    color: var(--Preto);
+    font-size: 3vh;
+    margin-left: 25%;
+    margin-bottom: 2vh;
+    margin-top: 4vh;
+}
+
+#conteudoSobreNos {
+    width: 100vw;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    font-size: 2vh;
+}
+
+.contentSobreNosText {
+    max-width: 50vw;
+    margin-left: 25%;
+}
+
+#introducaoSobreNos {
+    
+    justify-content: center;
+    align-self: center;
+    width: 100%;
+    text-align: justify;
+}
+
+#conclusaoSobreNos {
+    margin-bottom: 10vw;
+}
+
+.equipe-section {
+  max-width: 70%;
+  margin: 0 auto;
+  padding: 70px 24px;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: var(--Preto);
+}
+
+.equipe-header {
+  text-align: center;
+  margin-bottom: 2vh;
+}
+
+.equipe-header h2 {
+  font-size: 2.3rem;
+  margin: 0 0 12px;
+  color: var(--Preto);
+}
+
+.equipe-header p {
+  font-size: 2vh;
+  color: var(--Preto50);
+  margin: 0;
+}
+
+.equipe-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 32px;
+}
+
+.membro-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 48px 32px;
+  min-height: 440px;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+
+.membro-card:hover {
+  border: 1.5px solid var(--azul);
+}
+
+.membro-foto {
+  width: 160px;
+  height: 160px;
+  border-radius: 50%;
+  object-fit: cover;
+  margin-bottom: 24px;
+  border: 4px solid var(--azul);
+  background-color: white;
+}
+
+.membro-card h3 {
+  margin: 0;
+  font-size: 1.45rem;
+  color: #111827;
+}
+
+.membro-cargo {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--azul);
+  margin: 8px 0 18px;
+}
+
+.membro-bio {
+  font-size: 1rem;
+  color: var(--Preto50);
+  line-height: 1.6;
+  margin: 0 0 28px;
+}
+
+.membro-links {
+  margin-top: auto;
+  display: flex;
+  gap: 12px;
+}
+
+.membro-links a {
+  text-decoration: none;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #111827;
+  background-color: white;
+  padding: 10px 20px;
+  border-radius: 8px;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.membro-links a:hover {
+  background-color: var(--azul);
+  color: #ffffff;
+}
+
+#conclusaoSobreNos {
+    justify-content: center;
+    align-self: center;
+    width: 100%;
+    text-align: justify;
+}
+
+/* SobreNosContent */
+
+/* Feedback */
+
+.feedback-section {
+  max-width: 800px;
+  margin: 0 auto;
+  padding: 70px 24px;
+  font-family: system-ui, -apple-system, sans-serif;
+  color: #1f2937;
+}
+
+.feedback-card {
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 18px;
+  padding: 56px 40px;
+  text-align: center;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
+}
+
+.feedback-card h2 {
+  font-size: 2.2rem;
+  margin: 0 0 16px;
+  color: #111827;
+}
+
+.feedback-texto {
+  font-size: 1.05rem;
+  color: #4b5563;
+  line-height: 1.6;
+  max-width: 560px;
+  margin: 0 auto 32px;
+}
+
+.feedback-btn {
+  display: inline-block;
+  text-decoration: none;
+  background-color: #2563eb;
+  color: #ffffff;
+  font-size: 1rem;
+  font-weight: 600;
+  padding: 14px 32px;
+  border-radius: 10px;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.feedback-btn:hover {
+  background-color: #1d4ed8;
+  transform: translateY(-2px);
+}
+
+.feedback-fallback {
+  margin: 24px 0 0;
+  font-size: 0.9rem;
+  color: #6b7280;
+}
+
+.feedback-fallback span {
+  color: #111827;
+  font-weight: 600;
+}
+
+/* Feedback */
