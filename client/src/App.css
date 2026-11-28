@@ -1450,14 +1450,13 @@ footer {
 
 .feedback-section {
   max-width: 800px;
-  margin: 0 auto;
-  padding: 70px 24px;
+  margin: 30vh auto ;
   font-family: system-ui, -apple-system, sans-serif;
   color: #1f2937;
 }
 
 .feedback-card {
-  background-color: #ffffff;
+  background-color: var(--fundo);
   border: 1px solid #e5e7eb;
   border-radius: 18px;
   padding: 56px 40px;
@@ -1465,15 +1464,20 @@ footer {
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.05);
 }
 
+.feedback-card:hover {
+    border: 1px solid var(--azul);
+    transition: 0.5s ease;
+}
+
 .feedback-card h2 {
   font-size: 2.2rem;
   margin: 0 0 16px;
-  color: #111827;
+  color: var(--Preto75);
 }
 
 .feedback-texto {
   font-size: 1.05rem;
-  color: #4b5563;
+  color: var(--Preto50);
   line-height: 1.6;
   max-width: 560px;
   margin: 0 auto 32px;
@@ -1482,9 +1486,9 @@ footer {
 .feedback-btn {
   display: inline-block;
   text-decoration: none;
-  background-color: #2563eb;
-  color: #ffffff;
-  font-size: 1rem;
+  background-color: var(--fundo);
+  color: var(--Preto75);
+  font-size: 2vh;
   font-weight: 600;
   padding: 14px 32px;
   border-radius: 10px;
@@ -1492,19 +1496,67 @@ footer {
 }
 
 .feedback-btn:hover {
-  background-color: #1d4ed8;
-  transform: translateY(-2px);
+  background-color: var(--azul);
+  color: var(--fundo);
 }
 
 .feedback-fallback {
   margin: 24px 0 0;
   font-size: 0.9rem;
-  color: #6b7280;
+  color: var(--Preto50);
 }
 
 .feedback-fallback span {
-  color: #111827;
+  color: var(--Preto);
   font-weight: 600;
 }
 
 /* Feedback */
+
+/* Ajuda */
+
+.ajudaContent {
+    height: 65.1vh;
+    display: flex;
+}
+
+.ajudaContent section {
+    width: 50%;
+    padding-top: 20vh;
+    margin: auto;
+}
+
+/* Ajuda */
+
+/* Privacidade 
+privacidade-text
+privacidade-sub-title
+privacidade-list
+privacidade-list li
+*/
+.privacidade-content{
+    width: 50%;
+    padding-top: 20vh;
+    margin: 20vh auto;
+    color: var(--Preto75);
+    text-align: justify;
+}
+
+.privacidade-title {
+    font-size: 3vh;
+    margin-bottom: 2vh;
+}
+
+.privacidade-text {
+    font-size: 2vh;
+}
+
+.privacidade-sub-title {
+    font-size: 2.5vh;
+    margin-top: 4vh;
+    margin-bottom: 2vh;
+}
+
+.privacidade-list {
+    font-size: 2vh;
+}
