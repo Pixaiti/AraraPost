@@ -9,37 +9,51 @@ import "swiper/css/scrollbar";
 import imgPerfil from "../assets/Imagens/perfil.png";
 
 function PerfilContent() {
-    const [projetos, setProjetos] = useState([]);
-    const [usuario, setUsuario] = useState(null); // NOVO: dados do usuário logado (nome e perfil)
+    const [usuario, setUsuario] = useState(null);
+    const [meusProjetos, setMeusProjetos] = useState([])     // ALTERADO: antes era "projetos" vindo do Projetos.json
+    const [projetosCurtidos, setProjetosCurtidos] = useState([]); // NOVO: lista de curtidos vinda da API
 
     const swiperMeusProjetosRef = useRef(null);
     const swiperCurtidosRef = useRef(null);
 
-    useEffect(() => {
-        fetch("/Projetos.json")
-            .then((res) => res.json())
-            .then((data) => setProjetos(data))
-            .catch((err) => console.error("Erro ao carregar Projetos.json:", err));
-    }, []);
-
-    // NOVO: busca o usuário autenticado (nome e foto de perfil) pelo cookie "token"
+    // NOVO: busca nome e foto do usuário logado
     useEffect(() => {
         fetch("http://localhost:3000/api/usuarios/me", {
             method: "GET",
-            credentials: "include" // NOVO: envia o cookie httpOnly para o backend
+            credentials: "include"
         })
             .then((res) => {
                 if (!res.ok) throw new Error("Usuário não autenticado.");
                 return res.json();
             })
-            .then((dados) => setUsuario(dados.usuario)) // NOVO: backend responde { usuario: {...} }
+            .then((dados) => setUsuario(dados.usuario))
             .catch((err) => console.error("Erro ao carregar usuário:", err));
     }, []);
 
-    // Sem autenticação/backend ainda: mostrando todos os projetos como placeholder
-    // em ambas as listas, igual ao comportamento do script estático original.
-    const listaMeusProjetos = projetos;
-    const listaProjetosCurtidos = projetos;
+    // ALTERADO: busca "Seus projetos" e "Curtidos" da API (antes lia /Projetos.json)
+    useEffect(() => {
+        fetch("http://localhost:3000/api/projetos/meus", {
+            method: "GET",
+            credentials: "include"
+        })
+            .then((res) => {
+                if (!res.ok) throw new Error("Erro ao buscar seus projetos.");
+                return res.json();
+            })
+            .then((data) => setMeusProjetos(data))
+            .catch((err) => console.error("Erro ao carregar projetos:", err));
+
+        fetch("http://localhost:3000/api/projetos/curtidos", {
+            method: "GET",
+            credentials: "include"
+        })
+            .then((res) => {
+                if (!res.ok) throw new Error("Erro ao buscar projetos curtidos.");
+                return res.json();
+            })
+            .then((data) => setProjetosCurtidos(data))
+            .catch((err) => console.error("Erro ao carregar curtidos:", err));
+    }, []);
 
     const swiperOptions = {
         modules: [Navigation, Pagination, Scrollbar],
@@ -66,8 +80,9 @@ function PerfilContent() {
         },
     };
 
+    // ALTERADO: recria os carrosséis quando as listas mudam
     useEffect(() => {
-        if (projetos.length === 0) return;
+        if (meusProjetos.length === 0 && projetosCurtidos.length === 0) return;
 
         if (swiperMeusProjetosRef.current) {
             swiperMeusProjetosRef.current.destroy(true, true);
@@ -89,20 +104,20 @@ function PerfilContent() {
                 swiperCurtidosRef.current = null;
             }
         };
-    }, [projetos]);
+    }, [meusProjetos, projetosCurtidos]); // ALTERADO: depende das duas listas
 
     return (
         <main>
             <section className="waves">
                 <div className="wave0">
                     <div className="wave0-info">
-                        {/* ALTERADO: usa a foto do banco; se for null/vazia, usa a foto padrão */}
+                        {/* ALTERADO: foto do banco; se for null/vazia, usa a foto padrão */}
                         <img
                             src={usuario?.perfil || imgPerfil}
                             alt=""
                             style={{ height: "25vh", width: "auto" }}
                         />
-                        {/* ALTERADO: nome vindo do banco, antes era "NOME NOME NOME" fixo */}
+                        {/* ALTERADO: nome vindo do banco */}
                         <h1 id="perfil-title">{usuario?.nome || ""}</h1>
                     </div>
                 </div>
@@ -124,7 +139,7 @@ function PerfilContent() {
                 <h1 className="title">Seus projetos</h1>
                 <div id="meusProjetos" className="swiper">
                     <div id="meus-projetos" className="swiper-wrapper">
-                        {listaMeusProjetos.map((projeto) => (
+                        {meusProjetos.map((projeto) => (
                             <div className="swiper-slide" data-project-id={projeto.idProjeto} key={projeto.idProjeto}>
                                 <div className="views-curtidas">
                                     <Link to={`/vizualizarProjeto/${projeto.idProjeto}`}>
@@ -151,7 +166,7 @@ function PerfilContent() {
                 <h1 className="title">Curtidos</h1>
                 <div id="projetosCurtidos" className="swiper">
                     <div id="projetos-curtidos" className="swiper-wrapper">
-                        {listaProjetosCurtidos.map((projeto) => (
+                        {projetosCurtidos.map((projeto) => (
                             <div className="swiper-slide" data-project-id={projeto.idProjeto} key={projeto.idProjeto}>
                                 <div className="views-curtidas">
                                     <Link to={`/vizualizarProjeto/${projeto.idProjeto}`}>

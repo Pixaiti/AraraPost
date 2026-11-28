@@ -18,6 +18,7 @@ const usuarioRoutes = require('./routes/usuarioRoutes');
 
 app.use('/api/usuarios', usuarioRoutes);
 app.use('/api/perfil', require('./routes/perfilRoute'));
+app.use('/api/projetos', require('./routes/projetoRoutes')); // NOVO: rotas de projetos
 
 app.get('/', (req, res) => {
     res.send('Servidor AraraPost funcionando!');
