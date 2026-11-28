@@ -1,14 +1,28 @@
 
 const pool = require('../config/database');
 const { randomUUID } = require('crypto');
+const bcrypt = require('bcrypt');
 
 async function cadastrarUsuario(req, res) {
-    const { nome, email, gitHub, linkedIn } = req.body;
+    const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const { nome, email, gitHub, linkedIn, senha } = req.body;
 
     // Validação básica
-    if (!nome || !email) {
+    if (!nome || !email || !senha) {
         return res.status(400).json({
-            erro: 'Nome e e-mail são obrigatórios.'
+            erro: 'Nome, e-mail e senha são obrigatórios.'
+        });
+    }
+
+    if (!emailValido.test(email.trim())) {
+        return res.status(400).json({
+            erro: 'Digite um endereço de e-mail válido.'
+        });
+    }
+    
+    if (!emailValido.test(email.trim())) {
+        return res.status(400).json({
+            erro: 'Digite um endereço de e-mail válido.'
         });
     }
 
@@ -20,18 +34,22 @@ async function cadastrarUsuario(req, res) {
         // Gera o identificador único
         const authId = randomUUID();
 
+        // Gera o hash da senha
+        const senhaHash = await bcrypt.hash(senha, 12);
+
         // Cadastra o usuário
         const usuario = await client.query(
             `INSERT INTO usuario
-                (authid, nome, email, github, linkedin)
-             VALUES ($1, $2, $3, $4, $5)
-             RETURNING idusuario, authid, nome, email`,
+            (authid, nome, email, github, linkedin, senha_hash)
+         VALUES ($1, $2, $3, $4, $5, $6)
+         RETURNING idusuario, authid, nome, email`,
             [
                 authId,
                 nome.trim(),
                 email.trim().toLowerCase(),
                 gitHub || null,
-                linkedIn || null
+                linkedIn || null,
+                senhaHash
             ]
         );
 

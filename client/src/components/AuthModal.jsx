@@ -2,19 +2,69 @@ import { useState } from "react";
 import imgGithub from "../assets/Imagens/github.png";
 import imgGoogle from "../assets/Imagens/google.png";
 import imgLinkedin from "../assets/Imagens/linkedin.png";
- 
+
 function AuthModal({ tipoInicial, onClose }) {
     const [tipo, setTipo] = useState(tipoInicial); // "login" | "cadastro"
- 
+
+    const [nome, setNome] = useState("");
+    const [email, setEmail] = useState("");
+    const [senha, setSenha] = useState("");
+
+    const [mensagem, setMensagem] = useState("");
+    const [carregando, setCarregando] = useState(false);
+
     const handleOverlayClick = (e) => {
         // Só fecha se o clique foi no overlay em si, não em algo dentro do modal
         if (e.target === e.currentTarget) {
             onClose();
         }
     };
- 
+
     const ehLogin = tipo === "login";
- 
+
+    async function handleCadastro() {
+        const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailValido.test(email.trim())) {
+            setMensagem("Digite um e-mail válido.");
+            return;
+        }
+        
+        setCarregando(true);
+        setMensagem("");
+
+        try {
+            const resposta = await fetch("http://localhost:3000/api/usuarios", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    nome: nome,
+                    email: email,
+                    senha: senha
+                })
+            });
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(dados.erro || "Erro ao cadastrar usuário.");
+            }
+
+            setMensagem("Usuário cadastrado com sucesso!");
+
+            console.log("Usuário cadastrado:", dados.usuario);
+
+        } catch (erro) {
+            setMensagem(erro.message);
+            console.error("Erro:", erro);
+
+        } finally {
+            setCarregando(false);
+        }
+    }
+
     return (
         <div className="auth-overlay" onClick={handleOverlayClick}>
             <main className="main-CadastroLogin">
@@ -29,32 +79,69 @@ function AuthModal({ tipoInicial, onClose }) {
                         {ehLogin ? "Cadastrar" : "Entrar"}
                     </button>
                 </div>
- 
+
                 <div className="dir">
                     <h1 id="title-dir">{ehLogin ? "Entre com sua conta" : "Crie uma nova conta"}</h1>
                     <span id="text3" onClick={onClose} style={{ cursor: "pointer" }}>Voltar</span>
- 
+
                     <ul className="imagens">
                         <li><img src={imgGithub} alt="" /></li>
                         <li><img src={imgGoogle} alt="" /></li>
                         <li><img src={imgLinkedin} alt="" /></li>
                     </ul>
- 
+
                     <ul className="inputs">
                         {!ehLogin && (
-                            <li><input id="apelido-input" type="text" placeholder="Apelido" /></li>
+                            <li>
+                                <input
+                                    id="apelido-input"
+                                    type="text"
+                                    placeholder="Apelido"
+                                    value={nome}
+                                    onChange={(e) => setNome(e.target.value)}
+                                />
+                            </li>
                         )}
-                        <li><input id="email-input" type="text" placeholder="Email" /></li>
-                        <li><input id="senha-input" type="text" placeholder="Senha" /></li>
+
+                        <li>
+                            <input
+                                id="email-input"
+                                type="email"
+                                placeholder="Email"
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                            />
+                        </li>
+
+                        <li>
+                            <input
+                                id="senha-input"
+                                type="password"
+                                placeholder="Senha"
+                                value={senha}
+                                onChange={(e) => setSenha(e.target.value)}
+                            />
+                        </li>
                     </ul>
- 
-                    <button id={ehLogin ? "entrar" : "cadastrar"}>
-                        {ehLogin ? "Entrar" : "Cadastrar"}
+
+                    <button
+                        id={ehLogin ? "entrar" : "cadastrar"}
+                        onClick={ehLogin ? undefined : handleCadastro}
+                        disabled={carregando}
+                    >
+                        {carregando
+                            ? "Carregando..."
+                            : ehLogin
+                                ? "Entrar"
+                                : "Cadastrar"
+                        }
                     </button>
+
+                    {mensagem && <p>{mensagem}</p>}
                 </div>
             </main>
         </div>
     );
 }
- 
+
 export default AuthModal;
