@@ -1,7 +1,9 @@
 
 const pool = require('../config/database');
+const jwt = require('jsonwebtoken');
 const { randomUUID } = require('crypto');
 const bcrypt = require('bcrypt');
+
 
 async function cadastrarUsuario(req, res) {
     const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -19,7 +21,7 @@ async function cadastrarUsuario(req, res) {
             erro: 'Digite um endereço de e-mail válido.'
         });
     }
-    
+
     if (!emailValido.test(email.trim())) {
         return res.status(400).json({
             erro: 'Digite um endereço de e-mail válido.'
@@ -41,8 +43,8 @@ async function cadastrarUsuario(req, res) {
         const usuario = await client.query(
             `INSERT INTO usuario
             (authid, nome, email, github, linkedin, senha_hash)
-         VALUES ($1, $2, $3, $4, $5, $6)
-         RETURNING idusuario, authid, nome, email`,
+            VALUES ($1, $2, $3, $4, $5, $6)
+            RETURNING idusuario, authid, nome, email`,
             [
                 authId,
                 nome.trim(),
@@ -63,10 +65,32 @@ async function cadastrarUsuario(req, res) {
             [idUsuario]
         );
 
+        // Gera o token de autenticação
+        const token = jwt.sign(
+            {
+                idusuario: usuario.rows[0].idusuario,
+                authid: usuario.rows[0].authid
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: '7d'
+            }
+        );
+
         await client.query('COMMIT');
 
+        // Cria o cookie de autenticação
+        res.cookie('token', token, {
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production',
+            sameSite: 'lax',
+            maxAge: 7 * 24 * 60 * 60 * 1000,
+            path: '/'
+        });
+
+        // Retorna os dados do usuário
         return res.status(201).json({
-            mensagem: 'Usuário cadastrado com sucesso!',
+            mensagem: 'Usuário cadastrado e autenticado com sucesso!',
             usuario: usuario.rows[0]
         });
 
@@ -90,4 +114,42 @@ async function cadastrarUsuario(req, res) {
     }
 }
 
-module.exports = { cadastrarUsuario };
+async function buscarUsuarioAutenticado(req, res) {
+    try {
+        const idUsuario = req.usuario.idusuario;
+
+        const resultado = await pool.query(
+            `SELECT
+                idusuario,
+                authid,
+                nome,
+                email,
+                perfil
+             FROM usuario
+             WHERE idusuario = $1`,
+            [idUsuario]
+        );
+
+        if (resultado.rows.length === 0) {
+            return res.status(404).json({
+                erro: 'Usuário não encontrado.'
+            });
+        }
+
+        return res.status(200).json({
+            usuario: resultado.rows[0]
+        });
+
+    } catch (erro) {
+        console.error('Erro ao buscar usuário:', erro);
+
+        return res.status(500).json({
+            erro: 'Não foi possível recuperar o usuário.'
+        });
+    }
+}
+
+module.exports = {
+    cadastrarUsuario,
+    buscarUsuarioAutenticado
+};
