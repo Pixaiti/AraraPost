@@ -5,19 +5,22 @@ const router = express.Router();
 
 const {
     cadastrarUsuario,
-    buscarUsuarioAutenticado
+    buscarUsuarioAutenticado,
+    loginUsuario
 } = require('../controllers/usuarioController');
 
 const {
     autenticarUsuario
 } = require('../middlewares/autenticacao');
 
+
+
+router.post('/', cadastrarUsuario);
+router.post('/login', loginUsuario);    
 router.get(
     '/me',
     autenticarUsuario,
     buscarUsuarioAutenticado
 );
-
-router.post('/', cadastrarUsuario);
 
 module.exports = router;

@@ -7,25 +7,40 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
 import imgPerfil from "../assets/Imagens/perfil.png";
- 
+
 function PerfilContent() {
     const [projetos, setProjetos] = useState([]);
- 
+    const [usuario, setUsuario] = useState(null); // NOVO: dados do usuário logado (nome e perfil)
+
     const swiperMeusProjetosRef = useRef(null);
     const swiperCurtidosRef = useRef(null);
- 
+
     useEffect(() => {
         fetch("/Projetos.json")
             .then((res) => res.json())
             .then((data) => setProjetos(data))
             .catch((err) => console.error("Erro ao carregar Projetos.json:", err));
     }, []);
- 
+
+    // NOVO: busca o usuário autenticado (nome e foto de perfil) pelo cookie "token"
+    useEffect(() => {
+        fetch("http://localhost:3000/api/usuarios/me", {
+            method: "GET",
+            credentials: "include" // NOVO: envia o cookie httpOnly para o backend
+        })
+            .then((res) => {
+                if (!res.ok) throw new Error("Usuário não autenticado.");
+                return res.json();
+            })
+            .then((dados) => setUsuario(dados.usuario)) // NOVO: backend responde { usuario: {...} }
+            .catch((err) => console.error("Erro ao carregar usuário:", err));
+    }, []);
+
     // Sem autenticação/backend ainda: mostrando todos os projetos como placeholder
     // em ambas as listas, igual ao comportamento do script estático original.
     const listaMeusProjetos = projetos;
     const listaProjetosCurtidos = projetos;
- 
+
     const swiperOptions = {
         modules: [Navigation, Pagination, Scrollbar],
         direction: "horizontal",
@@ -50,20 +65,20 @@ function PerfilContent() {
             el: ".swiper-scrollbar",
         },
     };
- 
+
     useEffect(() => {
         if (projetos.length === 0) return;
- 
+
         if (swiperMeusProjetosRef.current) {
             swiperMeusProjetosRef.current.destroy(true, true);
         }
         if (swiperCurtidosRef.current) {
             swiperCurtidosRef.current.destroy(true, true);
         }
- 
+
         swiperMeusProjetosRef.current = new Swiper("#meusProjetos", swiperOptions);
         swiperCurtidosRef.current = new Swiper("#projetosCurtidos", swiperOptions);
- 
+
         return () => {
             if (swiperMeusProjetosRef.current) {
                 swiperMeusProjetosRef.current.destroy(true, true);
@@ -75,30 +90,36 @@ function PerfilContent() {
             }
         };
     }, [projetos]);
- 
+
     return (
         <main>
             <section className="waves">
                 <div className="wave0">
                     <div className="wave0-info">
-                        <img src={imgPerfil} alt="" style={{ height: "25vh", width: "auto" }} />
-                        <h1 id="perfil-title"> NOME NOME NOME </h1>
+                        {/* ALTERADO: usa a foto do banco; se for null/vazia, usa a foto padrão */}
+                        <img
+                            src={usuario?.perfil || imgPerfil}
+                            alt=""
+                            style={{ height: "25vh", width: "auto" }}
+                        />
+                        {/* ALTERADO: nome vindo do banco, antes era "NOME NOME NOME" fixo */}
+                        <h1 id="perfil-title">{usuario?.nome || ""}</h1>
                     </div>
                 </div>
- 
+
                 <svg className="wave1" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
                     <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
                 </svg>
- 
+
                 <svg className="wave2" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
                     <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
                 </svg>
- 
+
                 <svg className="wave3" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
                     <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
                 </svg>
             </section>
- 
+
             <section className="conteudo-perfil">
                 <h1 className="title">Seus projetos</h1>
                 <div id="meusProjetos" className="swiper">
@@ -122,11 +143,11 @@ function PerfilContent() {
                         ))}
                     </div>
                     <div className="swiper-pagination"></div>
- 
+
                     <div className="swiper-button-prev"></div>
                     <div className="swiper-button-next"></div>
                 </div>
- 
+
                 <h1 className="title">Curtidos</h1>
                 <div id="projetosCurtidos" className="swiper">
                     <div id="projetos-curtidos" className="swiper-wrapper">
@@ -149,7 +170,7 @@ function PerfilContent() {
                         ))}
                     </div>
                     <div className="swiper-pagination"></div>
- 
+
                     <div className="swiper-button-prev"></div>
                     <div className="swiper-button-next"></div>
                 </div>
@@ -157,5 +178,5 @@ function PerfilContent() {
         </main>
     );
 }
- 
+
 export default PerfilContent;

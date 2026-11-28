@@ -3,7 +3,7 @@ import imgGithub from "../assets/Imagens/github.png";
 import imgGoogle from "../assets/Imagens/google.png";
 import imgLinkedin from "../assets/Imagens/linkedin.png";
 
-function AuthModal({ tipoInicial, onClose }) {
+function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a prop onLogin (opcional)
     const [tipo, setTipo] = useState(tipoInicial); // "login" | "cadastro"
 
     const [nome, setNome] = useState("");
@@ -29,7 +29,7 @@ function AuthModal({ tipoInicial, onClose }) {
             setMensagem("Digite um e-mail válido.");
             return;
         }
-        
+
         setCarregando(true);
         setMensagem("");
 
@@ -56,6 +56,53 @@ function AuthModal({ tipoInicial, onClose }) {
             setMensagem("Usuário cadastrado com sucesso!");
 
             console.log("Usuário cadastrado:", dados.usuario);
+
+        } catch (erro) {
+            setMensagem(erro.message);
+            console.error("Erro:", erro);
+
+        } finally {
+            setCarregando(false);
+        }
+    }
+
+    // NOVO: envia e-mail e senha para o endpoint de login
+    async function handleLogin() {
+        if (!email.trim() || !senha) {
+            setMensagem("Preencha e-mail e senha.");
+            return;
+        }
+
+        setCarregando(true);
+        setMensagem("");
+
+        try {
+            const resposta = await fetch("http://localhost:3000/api/usuarios/login", {
+                method: "POST",
+                credentials: "include", // NOVO: necessário para o navegador aceitar o cookie "token"
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({
+                    email: email,
+                    senha: senha
+                })
+            });
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(dados.erro || "Erro ao fazer login.");
+            }
+
+            setMensagem(dados.mensagem);
+
+            console.log("Usuário logado:", dados.usuario);
+
+            // NOVO: avisa o componente pai que o login deu certo (se ele passar a prop onLogin)
+            if (onLogin) {
+                onLogin(dados.usuario);
+            }
 
         } catch (erro) {
             setMensagem(erro.message);
@@ -127,7 +174,7 @@ function AuthModal({ tipoInicial, onClose }) {
 
                     <button
                         id={ehLogin ? "entrar" : "cadastrar"}
-                        onClick={ehLogin ? undefined : handleCadastro}
+                        onClick={ehLogin ? handleLogin : handleCadastro} // ALTERADO: antes era undefined no login
                         disabled={carregando}
                     >
                         {carregando

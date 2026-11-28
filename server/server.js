@@ -13,7 +13,6 @@ app.use(cors({
     credentials: true
 }));
 app.use(express.json());
-app.use(cookieParser());
 
 const usuarioRoutes = require('./routes/usuarioRoutes');
 
