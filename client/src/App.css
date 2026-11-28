@@ -763,17 +763,13 @@ li {
     color: transparent;
 }
 
-#email-input:focus {
-    background-image: none;
-}
+
 
 #senha-input:focus::placeholder {
     color: transparent;
 }
 
-#senha-input:focus {
-    background-image: none;
-}
+
 
 #apelido-input {
     background-image: url('./assets/Imagens/pessoa.png');
@@ -785,10 +781,6 @@ li {
 
 #apelido-input:focus::placeholder {
     color: transparent;
-}
-
-#apelido-input:focus {
-    background-image: none;
 }
 
 /* </CADASTRO> */
