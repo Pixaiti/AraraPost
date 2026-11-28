@@ -936,6 +936,12 @@ li {
     }
 }
 
+.interacao-projeto {
+    width: 3vh;
+    display: flex;
+    
+}
+
 .popularidade-atualização {
     display: flex;
     justify-content: space-between;

@@ -1,5 +1,6 @@
 import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
+import { Heart, Eye } from "lucide-react";
  
 function ProjetoContent() {
     const { id } = useParams();
@@ -83,8 +84,8 @@ function ProjetoContent() {
  
                     <span className="popularidade-atualização">
                         <ul className="popularidade">
-                            <li>👀{projeto.numeroVizualizacoes}</li>
-                            <li>❤️{projeto.numeroCurtidas}</li>
+                            <li><Eye className="interacao-projeto"/>{projeto.numeroVizualizacoes}</li>
+                            <li><Heart className="interacao-projeto"/>{projeto.numeroCurtidas}</li>
                         </ul>
  
                         <ul className="datas">
