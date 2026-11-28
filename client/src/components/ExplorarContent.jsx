@@ -159,7 +159,7 @@ function ExplorarContent() {
             </div>
             <div id="recado-container">
                 <div className="recado">
-                <p>Já pensou em publicar seu próprio projeto no AraraPost? <Link to="">Clique aqui</Link> e comece agora uma
+                <p>Já pensou em publicar seu próprio projeto no AraraPost? <Link to="/criar">Clique aqui</Link> e comece agora uma
                     nova jornada na plataforma!
                 </p>
             </div>

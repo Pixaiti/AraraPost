@@ -519,6 +519,12 @@ header {
     opacity: 1;
 }
 
+.numero-interacoes {
+    margin: auto;
+    align-self: center;
+    width: 2vh;
+}
+
 .view-item,
 .like-item {
     display: flex;
@@ -526,6 +532,22 @@ header {
     gap: 0.5vw;
     color: white;
     font-size: 1rem;
+    line-height: 1;
+}
+
+.view-item > span,
+.like-item > span {
+    display: flex;
+    align-items: center;
+    gap: 0.5vw;
+}
+
+.view-item .numero-interacoes,
+.like-item .numero-interacoes {
+    margin: 0;
+    width: 2vh;
+    height: 2vh;
+    flex-shrink: 0;
 }
 
 #projetosPopular .swiper-pagination {

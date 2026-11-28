@@ -6,7 +6,8 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
- 
+import { Heart, Eye } from "lucide-react";
+
 function HomeContent() {
     const [projetos, setProjetos] = useState([]);
  
@@ -92,10 +93,10 @@ function HomeContent() {
                                     <img src={projeto.indexCapa} alt="" />
                                     <div className="info-overlay">
                                         <div className="view-item">
-                                            <span>👀{projeto.numeroVizualizacoes}</span>
+                                            <span><Eye className="numero-interacoes"/>{projeto.numeroVizualizacoes}</span>
                                         </div>
                                         <div className="like-item">
-                                            <span>❤️{projeto.numeroCurtidas}</span>
+                                            <span><Heart className="numero-interacoes"/>{projeto.numeroCurtidas}</span>
                                         </div>
                                     </div>
                                 </Link>
@@ -119,10 +120,10 @@ function HomeContent() {
                                     <img src={projeto.indexCapa} alt="" />
                                     <div className="info-overlay">
                                         <div className="view-item">
-                                            <span>👀{projeto.numeroVizualizacoes}</span>
+                                            <span><Eye className="numero-interacoes"/>{projeto.numeroVizualizacoes}</span>
                                         </div>
                                         <div className="like-item">
-                                            <span>❤️{projeto.numeroCurtidas}</span>
+                                            <span><Heart className="numero-interacoes"/>{projeto.numeroCurtidas}</span>
                                         </div>
                                     </div>
                                 </Link>
