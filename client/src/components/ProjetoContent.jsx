@@ -84,8 +84,8 @@ function ProjetoContent() {
  
                     <span className="popularidade-atualização">
                         <ul className="popularidade">
-                            <li><Eye className="interacao-projeto"/>{projeto.numeroVizualizacoes}</li>
-                            <li><Heart className="interacao-projeto"/>{projeto.numeroCurtidas}</li>
+                            <li><Eye className="numero-interacoes"/>{projeto.numeroVizualizacoes}</li>
+                            <li><Heart className="numero-interacoes"/>{projeto.numeroCurtidas}</li>
                         </ul>
  
                         <ul className="datas">
