@@ -1,0 +1,44 @@
+
+const express = require('express');
+const cors = require('cors');
+const pool = require('./config/database');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+
+app.use(cors());
+app.use(express.json());
+
+const usuarioRoutes = require('./routes/usuarioRoutes');
+
+app.use('/api/usuarios', usuarioRoutes);
+
+app.get('/', (req, res) => {
+    res.send('Servidor AraraPost funcionando!');
+});
+
+app.get('/api/health', async (req, res) => {
+    try {
+        const resultado = await pool.query(
+            'SELECT NOW() AS horario, current_database() AS banco'
+        );
+
+        res.json({
+            servidor: 'Funcionando',
+            banco: 'Conectado',
+            informacoes: resultado.rows[0]
+        });
+
+    } catch (erro) {
+        console.error('Erro ao consultar o banco:', erro);
+
+        res.status(500).json({
+            servidor: 'Funcionando',
+            banco: 'Erro na conexão'
+        });
+    }
+});
+
+app.listen(PORT, () => {
+    console.log(`Servidor rodando na porta ${PORT}`);
+});
