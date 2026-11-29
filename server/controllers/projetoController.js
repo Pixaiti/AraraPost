@@ -28,7 +28,17 @@ const ESTAGIOS_VALIDOS = ['Semente', 'Broto', 'Arvore'];
 // Cria um projeto, vincula o usuário logado como dono e salva os links (se houver)
 async function criarProjeto(req, res) {
     const idUsuario = req.usuario.idusuario;
-    const { tipo, estagio, titulo, descricao, capa, links } = req.body; // ALTERADO: visibilidade e situacaoProjeto ignoradas por enquanto
+
+    // NOVO: confirma que o usuário do token ainda existe no banco
+    const usuarioExiste = await pool.query(
+        'SELECT 1 FROM usuario WHERE idUsuario = $1',
+        [idUsuario]
+    );
+    if (usuarioExiste.rows.length === 0) {
+        return res.status(401).json({ erro: 'Sessão inválida. Faça login novamente.' });
+    }
+
+    const { tipo, estagio, titulo, descricao, capa, links } = req.body;
 
     // NOVO: validações com mensagem específica para cada campo
     if (!titulo || !titulo.trim()) {
@@ -192,10 +202,29 @@ async function buscarProjeto(req, res) {
             return res.status(404).json({ erro: 'Projeto não encontrado.' });
         }
 
+        // NOVO: nome do dono do projeto
+        const autor = await pool.query(
+            `SELECT u.nome
+             FROM donoProjeto d
+             JOIN usuario u ON u.idUsuario = d.idUsuario
+             WHERE d.idProjeto = $1
+             LIMIT 1`,
+            [idProjeto]
+        );
+
         const links = await pool.query(
             `SELECT idLink AS "idLink", titulo, url
              FROM links_projetos
              WHERE idProjeto = $1`,
+            [idProjeto]
+        );
+
+        // NOVO: tags do projeto (a tabela projeto_tag existe, mesmo sem uso no front ainda)
+        const tags = await pool.query(
+            `SELECT t.nomeTag AS "nomeTag"
+             FROM projeto_tag pt
+             JOIN tag t ON t.idTag = pt.idTag
+             WHERE pt.idProjeto = $1`,
             [idProjeto]
         );
 
@@ -207,6 +236,8 @@ async function buscarProjeto(req, res) {
 
         return res.status(200).json({
             ...dados,
+            autor: autor.rows[0]?.nome || null,        // NOVO
+            tags: tags.rows.map((t) => t.nomeTag),     // NOVO
             links: links.rows,
             curtidoPeloUsuario: curtida.rows[0]?.curtida ?? false
         });

@@ -1,10 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import linksImg from "../assets/Imagens/links.png";
- 
+
 function CriarProjetoContent() {
     const navigate = useNavigate();
- 
+
     const [titulo, setTitulo] = useState("");
     const [tipo, setTipo] = useState("");
     const [descricao, setDescricao] = useState("");
@@ -12,7 +12,9 @@ function CriarProjetoContent() {
     const [escolhas, setEscolhas] = useState([]);
     const [arquivoCapa, setArquivoCapa] = useState(null);
     const [previewCapa, setPreviewCapa] = useState(null);
- 
+    const [enviando, setEnviando] = useState(false); // NOVO: evita envio duplo
+    const [mensagem, setMensagem] = useState("");    // NOVO: mensagem de erro para o usuário
+
     const opcoesDisponiveis = [
         { value: "pesquisa", text: "Pesquisa" },
         { value: "ensino", text: "Ensino" },
@@ -30,14 +32,14 @@ function CriarProjetoContent() {
         { value: "quimica", text: "Química" },
         { value: "biologia", text: "Biologia" },
     ];
- 
+
     const handleCapaChange = (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
         setArquivoCapa(file);
         setPreviewCapa(URL.createObjectURL(file));
     };
- 
+
     const adicionarTag = (e) => {
         const valor = e.target.value;
         const objetoEscolhido = opcoesDisponiveis.find((o) => o.value === valor);
@@ -45,64 +47,84 @@ function CriarProjetoContent() {
             setEscolhas((atuais) => [...atuais, objetoEscolhido]);
         }
     };
- 
+
     const removerTag = (index) => {
         setEscolhas((atuais) => atuais.filter((_, i) => i !== index));
     };
- 
-    const formatarDataHoje = () => {
-        const hoje = new Date();
-        const dia = String(hoje.getDate()).padStart(2, "0");
-        const mes = String(hoje.getMonth() + 1).padStart(2, "0");
-        const ano = hoje.getFullYear();
-        return `${dia}/${mes}/${ano}`;
-    };
- 
-    const handleSubmit = (e) => {
+
+    // ALTERADO: agora envia o projeto para a API (antes só mostrava um alerta)
+    const handleSubmit = async (e) => {
         e.preventDefault();
- 
-        if (!titulo.trim() || !descricao.trim()) return;
- 
-        const dataHoje = formatarDataHoje();
-        const novoProjeto = {
-            idProjeto: Date.now(),
+        setMensagem("");
+
+        if (!titulo.trim() || !descricao.trim()) {
+            setMensagem("Preencha título e descrição.");
+            return;
+        }
+
+        if (!tipo || !estagio) {
+            setMensagem("Escolha o tipo e o estágio do projeto.");
+            return;
+        }
+
+        // NOVO: monta o corpo no formato que o backend espera
+        // A capa só é enviada se o usuário não escolheu arquivo (preview local não vai ao banco)
+        const corpo = {
             tipo,
             estagio,
-            dataPublicacao: dataHoje,
-            dataAtualizacao: dataHoje,
-            numeroVizualizacoes: 0,
-            numeroCurtidas: 0,
-            situacaoProjeto: "Ativo",
             titulo: titulo.trim(),
             descricao: descricao.trim(),
-            tags: escolhas.map((item) => item.value),
-            capa: previewCapa || "",
-            indexCapa: previewCapa || "",
+            links: [],
         };
- 
-        console.log("Novo projeto (demo):", novoProjeto);
-        alert("Projeto publicado! (demonstração — ainda sem backend conectado)");
-        navigate("/explorar");
+
+        setEnviando(true);
+
+        try {
+            const resposta = await fetch("http://localhost:3000/api/projetos", {
+                method: "POST",
+                credentials: "include", // NOVO: envia o cookie "token"
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify(corpo)
+            });
+
+            const dados = await resposta.json();
+
+            if (!resposta.ok) {
+                throw new Error(dados.erro || "Erro ao publicar o projeto.");
+            }
+
+            // NOVO: volta para a página de perfil, onde o projeto aparece em "Seus projetos"
+            navigate("/perfil");
+
+        } catch (erro) {
+            setMensagem(erro.message);
+            console.error("Erro ao criar projeto:", erro);
+
+        } finally {
+            setEnviando(false);
+        }
     };
- 
+
     return (
         <main>
             <div className="wave0-projeto"></div>
- 
+
             <section className="waves-projeto">
                 <svg className="wave1-explorar" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
                     <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
                 </svg>
- 
+
                 <svg className="wave2-explorar" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
                     <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
                 </svg>
- 
+
                 <svg className="wave3-explorar" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
                     <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
                 </svg>
             </section>
- 
+
             <form onSubmit={handleSubmit}>
                 <section className="main-projeto-criar">
                     <section id="projeto-info">
@@ -110,7 +132,7 @@ function CriarProjetoContent() {
                             {previewCapa ? (
                                 <img src={previewCapa} alt="" />
                             ) : (
-                                <img src="/assets/Imagens/X.webp" alt="" />
+                                <img src="/Imagens/X.webp" alt="" /> // ALTERADO: caminho público correto (pasta public/Imagens)
                             )}
                             <input
                                 type="file"
@@ -128,7 +150,7 @@ function CriarProjetoContent() {
                             </button>
                             <p className="input-capa-projeto-text">Ou arraste uma <b>imagem</b> para esta área</p>
                         </div>
- 
+
                         <section className="conteudo-projeto">
                             <ul className="titulo-tipo">
                                 <li className="conteudo-lista" id="titulo">
@@ -157,7 +179,7 @@ function CriarProjetoContent() {
                                     </select>
                                 </li>
                             </ul>
- 
+
                             <ul className="criador-descricao">
                                 <li className="conteudo-lista" id="criador">
                                     <img src="/assets/Imagens/perfil.png" alt="" />
@@ -175,7 +197,7 @@ function CriarProjetoContent() {
                                     ></textarea>
                                 </li>
                             </ul>
- 
+
                             <span className="tags-estagio">
                                 <div id="container-tags">
                                     {escolhas.map((item, index) => (
@@ -189,7 +211,7 @@ function CriarProjetoContent() {
                                             </span>
                                         </div>
                                     ))}
- 
+
                                     {escolhas.length < 5 && (
                                         <select
                                             className="select"
@@ -212,7 +234,7 @@ function CriarProjetoContent() {
                                         </select>
                                     )}
                                 </div>
- 
+
                                 <p>
                                     <select
                                         id="input-estagio"
@@ -228,7 +250,7 @@ function CriarProjetoContent() {
                                 </p>
                             </span>
                         </section>
- 
+
                         <div className="div-lista-arquivos">
                             <ul className="lista-arquivos">
                                 {Array.from({ length: 6 }).map((_, index) => (
@@ -240,13 +262,16 @@ function CriarProjetoContent() {
                         </div>
                     </section>
                 </section>
- 
-                <button type="submit" id="publicar-btn" style={{ marginTop: "2vh" }}>
-                    <b>Publicar projeto</b>
+
+                {/* NOVO: mensagem de erro exibida ao usuário */}
+                {mensagem && <p style={{ color: "red" }}>{mensagem}</p>}
+
+                <button type="submit" id="publicar-btn" style={{ marginTop: "2vh" }} disabled={enviando}>
+                    <b>{enviando ? "Publicando..." : "Publicar projeto"}</b>
                 </button>
             </form>
         </main>
     );
 }
- 
+
 export default CriarProjetoContent;
