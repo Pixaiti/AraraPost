@@ -291,6 +291,66 @@ async function listarRecentes(req, res) {
     }
 }
 
+// Remove acentos e põe em minúsculas, para "Biologia" casar com "biologia", "educação" com "educacao" etc.
+function normalizarTexto(texto) {
+    return String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+}
+
+// Mesma normalização, mas feita pelo Postgres sobre uma coluna
+function normalizarColuna(coluna) {
+    return `translate(lower(${coluna}), 'áàâãäéèêëíìîïóòôõöúùûüçñ', 'aaaaaeeeeiiiiooooouuuucn')`;
+}
+
+// Pesquisa: GET /api/projetos/busca?q=texto
+// Procura cada palavra no título, tags, autor, tipo e descrição; ordena por relevância
+async function buscarProjetos(req, res) {
+    const consulta = String(req.query.q ?? '').trim().slice(0, 100);
+
+    const termos = [...new Set(normalizarTexto(consulta).split(/\s+/).filter(Boolean))].slice(0, 6);
+
+    if (termos.length === 0) {
+        return res.status(200).json([]);
+    }
+
+    // Escapa \, % e _ para o texto digitado nunca virar curinga do LIKE
+    const padroes = termos.map((t) => `%${t.replace(/[\\%_]/g, '\\$&')}%`);
+
+    // Pontuação de cada palavra: título 3, tag 2, autor 2, tipo 1, descrição 1
+    const pontuacao = padroes.map((_, i) => {
+        const p = `$${i + 1}`;
+        return `
+            (CASE WHEN ${normalizarColuna('p.titulo')} LIKE ${p} THEN 3 ELSE 0 END)
+          + (CASE WHEN EXISTS (
+                SELECT 1 FROM projeto_tag pt JOIN tag t ON t.idTag = pt.idTag
+                WHERE pt.idProjeto = p.idProjeto AND ${normalizarColuna('t.nomeTag')} LIKE ${p}
+            ) THEN 2 ELSE 0 END)
+          + (CASE WHEN EXISTS (
+                SELECT 1 FROM donoProjeto d JOIN usuario u ON u.idUsuario = d.idUsuario
+                WHERE d.idProjeto = p.idProjeto AND ${normalizarColuna('u.nome')} LIKE ${p}
+            ) THEN 2 ELSE 0 END)
+          + (CASE WHEN ${normalizarColuna('p.tipo')} LIKE ${p} THEN 1 ELSE 0 END)
+          + (CASE WHEN ${normalizarColuna('p.descricao')} LIKE ${p} THEN 1 ELSE 0 END)`;
+    }).join(' + ');
+
+    try {
+        const r = await pool.query(
+            `SELECT * FROM (
+                SELECT ${CAMPOS_PROJETO}, (${pontuacao}) AS "pontuacao"
+                FROM projeto p
+                WHERE ${FILTRO_VISIVEL}
+             ) r
+             WHERE r."pontuacao" > 0
+             ORDER BY r."pontuacao" DESC, r."numeroCurtidas" DESC, r."dataPublicacao" DESC
+             LIMIT 30`,
+            padroes
+        );
+        return res.status(200).json(r.rows);
+    } catch (erro) {
+        console.error('Erro na pesquisa:', erro);
+        return res.status(500).json({ erro: 'Não foi possível pesquisar os projetos.' });
+    }
+}
+
 // Aba "Recomendados": pontua pelas tags com peso do usuário (usuario_tag)
 // e exclui projetos que o próprio usuário criou
 async function listarRecomendados(req, res) {
@@ -565,6 +625,7 @@ module.exports = {
     listarPopular,
     listarRecentes,
     listarRecomendados,
+    buscarProjetos,
     buscarProjeto,
     apagarProjeto,
     curtirProjeto,

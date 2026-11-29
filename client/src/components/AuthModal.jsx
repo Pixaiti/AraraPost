@@ -57,6 +57,11 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
 
             console.log("Usuário cadastrado:", dados.usuario);
 
+            // o cadastro já deixa o usuário logado (cookie): avisa o Header
+            if (onLogin) {
+                onLogin(dados.usuario);
+            }
+
         } catch (erro) {
             setMensagem(erro.message);
             console.error("Erro:", erro);

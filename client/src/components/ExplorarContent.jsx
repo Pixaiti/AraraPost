@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
+import { Link, useSearchParams } from "react-router-dom";
 import Swiper from "swiper";
 import { Navigation, Pagination, Scrollbar } from "swiper/modules";
 import "swiper/css";
@@ -14,8 +14,49 @@ function ExplorarContent() {
     const [popular, setPopular] = useState([]); // NOVO: vem da API
     const [recente, setRecente] = useState([]); // NOVO: vem da API
 
-    const swiperPopularRef = useRef(null);
-    const swiperRecenteRef = useRef(null);
+    // Pesquisa feita no Header: /explorar?q=texto
+    const [searchParams] = useSearchParams();
+    const consulta = (searchParams.get("q") || "").trim();
+    const [resultados, setResultados] = useState([]);
+    const [buscando, setBuscando] = useState(false);
+    const [erroBusca, setErroBusca] = useState("");
+
+    const swipersRef = useRef({});
+
+    // Pesquisa na API sempre que o texto da URL muda
+    useEffect(() => {
+        setResultados([]);
+        setErroBusca("");
+
+        if (!consulta) {
+            setBuscando(false);
+            return;
+        }
+
+        let cancelado = false; // ignora respostas antigas se o usuário pesquisar de novo
+        setBuscando(true);
+
+        fetch(`${API}/busca?q=${encodeURIComponent(consulta)}`, { credentials: "include" })
+            .then(async (res) => {
+                if (res.status === 401) throw new Error("Faça login para pesquisar projetos.");
+                if (!res.ok) throw new Error("Não foi possível pesquisar agora.");
+                return res.json();
+            })
+            .then((dados) => {
+                if (!cancelado) setResultados(dados);
+            })
+            .catch((err) => {
+                if (!cancelado) setErroBusca(err.message);
+                console.error("Erro na pesquisa:", err);
+            })
+            .finally(() => {
+                if (!cancelado) setBuscando(false);
+            });
+
+        return () => {
+            cancelado = true;
+        };
+    }, [consulta]);
 
     // ALTERADO: busca as duas listas na API (antes lia Projetos.json)
     useEffect(() => {
@@ -57,27 +98,25 @@ function ExplorarContent() {
         },
     });
 
-    // Recria os carrosséis quando as listas chegam da API
+    // Recria os carrosséis quando as listas (ou o resultado da pesquisa) mudam
     useEffect(() => {
-        if (popular.length === 0 && recente.length === 0) return;
+        const listas = {
+            projetosBusca: resultados,
+            projetosPopular: popular,
+            projetosRecentes: recente,
+        };
 
-        if (swiperPopularRef.current) swiperPopularRef.current.destroy(true, true);
-        if (swiperRecenteRef.current) swiperRecenteRef.current.destroy(true, true);
-
-        swiperPopularRef.current = new Swiper("#projetosPopular", createSwiperOptions("projetosPopular"));
-        swiperRecenteRef.current = new Swiper("#projetosRecentes", createSwiperOptions("projetosRecentes"));
+        Object.entries(listas).forEach(([id, lista]) => {
+            if (lista.length > 0 && document.getElementById(id)) {
+                swipersRef.current[id] = new Swiper(`#${id}`, createSwiperOptions(id));
+            }
+        });
 
         return () => {
-            if (swiperPopularRef.current) {
-                swiperPopularRef.current.destroy(true, true);
-                swiperPopularRef.current = null;
-            }
-            if (swiperRecenteRef.current) {
-                swiperRecenteRef.current.destroy(true, true);
-                swiperRecenteRef.current = null;
-            }
+            Object.values(swipersRef.current).forEach((swiper) => swiper.destroy(true, true));
+            swipersRef.current = {};
         };
-    }, [popular, recente]);
+    }, [resultados, popular, recente]);
 
     return (
         <>
@@ -97,6 +136,33 @@ function ExplorarContent() {
                     <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
                 </svg>
             </section>
+
+            {consulta && (
+                <>
+                    <h1 id="resultadosTitle">Resultados para “{consulta}”</h1>
+
+                    {buscando && <p className="busca-aviso">Pesquisando...</p>}
+                    {!buscando && erroBusca && <p className="busca-aviso">{erroBusca}</p>}
+                    {!buscando && !erroBusca && resultados.length === 0 && (
+                        <p className="busca-aviso">Nenhum projeto encontrado para essa pesquisa.</p>
+                    )}
+
+                    {resultados.length > 0 && (
+                        <div id="projetosBusca" className="swiper">
+                            <div className="swiper-wrapper">
+                                {resultados.map((projeto) => (
+                                    <div className="swiper-slide" key={projeto.idProjeto}>
+                                        <CardProjeto projeto={projeto} />
+                                    </div>
+                                ))}
+                            </div>
+                            <div className="swiper-pagination"></div>
+                            <div className="swiper-button-prev"></div>
+                            <div className="swiper-button-next"></div>
+                        </div>
+                    )}
+                </>
+            )}
 
             <h1 id="popularTitle">Popular</h1>
             <div id="projetosPopular" className="swiper">

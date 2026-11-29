@@ -11,6 +11,7 @@
         --verde: #7EFF89;
         --verde50: #7EFF8980;
         --verde25: #7EFF8940;
+        --borda-imagem: rgba(64, 64, 64, 0.6); /* borda das fotos de perfil e capas (mais clara que o Preto) */
     }
 
     @font-face {
@@ -534,6 +535,21 @@
         margin-bottom: 1vh;
     }
 
+    #resultadosTitle {
+        margin-top: 2vh;
+        color: var(--Preto);
+        font-size: 3vh;
+        margin-left: 6vw;
+        margin-bottom: 1vh;
+    }
+
+    .busca-aviso {
+        margin-left: 6vw;
+        margin-bottom: 2vh;
+        color: var(--Preto);
+        font-weight: 600;
+    }
+
     #popularTitle {
         margin-top: 2vh;
         color: var(--Preto);
@@ -975,6 +991,7 @@
             width: 100%;
             height: 100%;
             object-fit: cover;
+            border: 2px solid var(--borda-imagem);
         }
     }
 
@@ -1129,6 +1146,7 @@
             height: 50%;
             width: 50%;
             object-fit: cover;
+            border: 2px solid var(--borda-imagem);
         }
     }
 
@@ -1696,6 +1714,7 @@
         object-fit: cover;
         border-radius: 12px;
         display: block;
+        border: 2px solid var(--borda-imagem);
     }
 
     .card-projeto-rodape {
@@ -1857,3 +1876,25 @@
     }
 
     /* </APAGAR PROJETO> */
+
+
+    /* <HEADER: FOTO E LOGOUT> */
+
+    .header-avatar {
+        height: 5vh;
+        width: 5vh;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--borda-imagem);
+        display: block;
+    }
+
+    /* o card de logout dentro do overlay do Header: sem fundo de tela cheia */
+    .auth-overlay .body-logout {
+        background-color: transparent;
+        min-height: 0;
+        width: auto;
+        padding: 0;
+    }
+
+    /* </HEADER: FOTO E LOGOUT> */

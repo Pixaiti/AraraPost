@@ -9,6 +9,7 @@ const {
     listarPopular,       // NOVO
     listarRecentes,      // NOVO
     listarRecomendados,  // NOVO
+    buscarProjetos,
     buscarProjeto,
     apagarProjeto,
     curtirProjeto,
@@ -26,6 +27,7 @@ router.get('/destaque', autenticarUsuario, listarDestaque);
 router.get('/popular', autenticarUsuario, listarPopular);
 router.get('/recentes', autenticarUsuario, listarRecentes);
 router.get('/recomendados', autenticarUsuario, listarRecomendados);
+router.get('/busca', autenticarUsuario, buscarProjetos); // pesquisa do header
 router.post('/', autenticarUsuario, receberImagem('capa'), criarProjeto); // capa opcional (multipart)
 router.get('/meus', autenticarUsuario, listarMeusProjetos);
 router.get('/curtidos', autenticarUsuario, listarProjetosCurtidos);

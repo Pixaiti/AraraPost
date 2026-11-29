@@ -233,8 +233,23 @@ async function loginUsuario(req, res) {
     }
 }
 
+// Encerra a sessão: apaga o cookie "token" (mesmas opções usadas ao criá-lo)
+function logoutUsuario(req, res) {
+    res.clearCookie('token', {
+        httpOnly: true,
+        secure: process.env.NODE_ENV === 'production',
+        sameSite: 'lax',
+        path: '/'
+    });
+
+    return res.status(200).json({
+        mensagem: 'Logout realizado com sucesso!'
+    });
+}
+
 module.exports = {
     cadastrarUsuario,
     buscarUsuarioAutenticado,
-    loginUsuario
+    loginUsuario,
+    logoutUsuario
 };

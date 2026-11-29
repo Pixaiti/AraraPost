@@ -1,27 +1,68 @@
-import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useState, useEffect, useCallback } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import logo from "../assets/Imagens/AraraPostLogo.png";
 import imgPerfil from "../assets/Imagens/perfil.png";
 import imgDarkMode from "../assets/Imagens/DarkMode.png";
 import AuthModal from "./AuthModal";
- 
-function Header() {
-    const [modalAberto, setModalAberto] = useState(null);
-    const [fotoPerfil, setFotoPerfil] = useState(null); // URL da foto do usuário logado (null = perfil.png)
+import Logout from "./LogOut";
 
-    // Busca a foto do usuário logado; sem login (401) ou sem foto, mantém o perfil.png
-    useEffect(() => {
-        fetch("http://localhost:3000/api/usuarios/me", { credentials: "include" })
+function Header() {
+    const navigate = useNavigate();
+    const [modalAberto, setModalAberto] = useState(null);   // "login" | "cadastro" | null
+    const [logoutAberto, setLogoutAberto] = useState(false);
+    const [logado, setLogado] = useState(null);             // null = ainda verificando | true | false
+    const [fotoPerfil, setFotoPerfil] = useState(null);     // URL da foto do usuário logado (null = perfil.png)
+    // Texto da barra de pesquisa (se já estamos em /explorar?q=..., começa com o termo pesquisado)
+    const [pesquisa, setPesquisa] = useState(() =>
+        window.location.pathname === "/explorar"
+            ? new URLSearchParams(window.location.search).get("q") || ""
+            : ""
+    );
+
+    // Pergunta ao back-end quem está logado (o cookie "token" vai junto)
+    const carregarUsuario = useCallback(() => {
+        return fetch("http://localhost:3000/api/usuarios/me", { credentials: "include" })
             .then((res) => (res.ok ? res.json() : null))
-            .then((dados) => setFotoPerfil(dados?.usuario?.perfil || null))
-            .catch(() => {});
+            .then((dados) => {
+                setLogado(Boolean(dados?.usuario));
+                setFotoPerfil(dados?.usuario?.perfil || null);
+            })
+            .catch(() => setLogado(false));
+    }, []);
+
+    useEffect(() => {
+        carregarUsuario();
 
         // A página de perfil avisa quando a foto é trocada
         const atualizar = (e) => setFotoPerfil(e.detail || null);
         window.addEventListener("perfil-atualizado", atualizar);
         return () => window.removeEventListener("perfil-atualizado", atualizar);
-    }, []);
- 
+    }, [carregarUsuario]);
+
+    // Enter na barra de pesquisa: vai para /explorar mostrando os projetos relacionados
+    const handlePesquisaKeyDown = (e) => {
+        if (e.key !== "Enter") return;
+
+        const termo = pesquisa.trim();
+        if (!termo) return;
+
+        navigate(`/explorar?q=${encodeURIComponent(termo)}`);
+    };
+
+    // Login/cadastro concluído: fecha o modal e troca os botões do Header
+    const handleLogin = () => {
+        setModalAberto(null);
+        carregarUsuario();
+    };
+
+    // Logout concluído: limpa o estado e volta para o início
+    const handleLogoutSucesso = () => {
+        setLogado(false);
+        setFotoPerfil(null);
+        setLogoutAberto(false);
+        navigate("/");
+    };
+
     return (
         <>
         <header>
@@ -33,29 +74,43 @@ function Header() {
                     <li><Link to="/criar-projeto">Criar</Link></li>
                     <li><Link to="/sobre">Sobre nós</Link></li>
                 </ul>
- 
-                <input className="searchBar" type="text" placeholder="Pesquisar projeto..." />
- 
+
+                <input
+                    className="searchBar"
+                    type="text"
+                    placeholder="Pesquisar projeto..."
+                    value={pesquisa}
+                    maxLength={100}
+                    onChange={(e) => setPesquisa(e.target.value)}
+                    onKeyDown={handlePesquisaKeyDown}
+                />
+
                 <ul className="nav2">
-                    <li>
-                        <button className="login" id="login" onClick={() => setModalAberto("login")}>
-                            Entrar
-                        </button>
-                    </li>
-                    <li>
-                        <button className="cadastro" id="cadastro" onClick={() => setModalAberto("cadastro")}>
-                            Cadastrar
-                        </button>
-                    </li>
+                    {/* Deslogado: Entrar e Cadastrar. Logado: só o botão Sair. */}
+                    {logado === false && (
+                        <>
+                            <li>
+                                <button className="login" id="login" onClick={() => setModalAberto("login")}>
+                                    Entrar
+                                </button>
+                            </li>
+                            <li>
+                                <button className="cadastro" id="cadastro" onClick={() => setModalAberto("cadastro")}>
+                                    Cadastrar
+                                </button>
+                            </li>
+                        </>
+                    )}
+                    {logado === true && (
+                        <li>
+                            <button className="logOut" id="logOut" onClick={() => setLogoutAberto(true)}>
+                                Sair
+                            </button>
+                        </li>
+                    )}
                     <li>
                         <Link to="/perfil">
-                            <img
-                                src={fotoPerfil || imgPerfil}
-                                alt="Perfil"
-                                style={fotoPerfil
-                                    ? { height: '5vh', width: '5vh', borderRadius: '50%', objectFit: 'cover' }
-                                    : { height: '5vh' }}
-                            />
+                            <img className="header-avatar" src={fotoPerfil || imgPerfil} alt="Perfil" />
                         </Link>
                     </li>
                     <li>
@@ -65,7 +120,7 @@ function Header() {
                     </li>
                 </ul>
             </div>
- 
+
             <svg className="header1" viewBox="0 0 800 120" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none">
                 <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
             </svg>
@@ -76,12 +131,30 @@ function Header() {
                 <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
             </svg>
         </header>
- 
+
         {modalAberto && (
-            <AuthModal tipoInicial={modalAberto} onClose={() => setModalAberto(null)} />
+            <AuthModal
+                tipoInicial={modalAberto}
+                onClose={() => setModalAberto(null)}
+                onLogin={handleLogin}
+            />
+        )}
+
+        {logoutAberto && (
+            <div
+                className="auth-overlay"
+                onClick={(e) => {
+                    if (e.target === e.currentTarget) setLogoutAberto(false);
+                }}
+            >
+                <Logout
+                    onLogoutSuccess={handleLogoutSucesso}
+                    onCancel={() => setLogoutAberto(false)}
+                />
+            </div>
         )}
         </>
     );
 }
- 
+
 export default Header;
