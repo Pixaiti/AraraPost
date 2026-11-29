@@ -1,124 +1,101 @@
 import { useState, useEffect, useRef } from "react";
-import { Link } from "react-router-dom";
 import Swiper from "swiper";
 import { Navigation, Pagination, Scrollbar } from "swiper/modules";
 import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
-import imgPerfil from "../assets/Imagens/perfil.png";
-import { Heart, Eye } from "lucide-react";
+import CardProjeto from "./CardProjeto";
+
+const API = "http://localhost:3000/api/projetos";
+const API_USUARIO = "http://localhost:3000/api/usuarios/me";
+const IMG_PERFIL_PADRAO = "/assets/Imagens/perfil.png";
 
 function PerfilContent() {
     const [usuario, setUsuario] = useState(null);
-    const [meusProjetos, setMeusProjetos] = useState([])     // ALTERADO: antes era "projetos" vindo do Projetos.json
-    const [projetosCurtidos, setProjetosCurtidos] = useState([]); // NOVO: lista de curtidos vinda da API
+    const [meusProjetos, setMeusProjetos] = useState([]);
+    const [projetosCurtidos, setProjetosCurtidos] = useState([]);
 
-    const swiperMeusProjetosRef = useRef(null);
-    const swiperCurtidosRef = useRef(null);
+    const meusRef = useRef(null);
+    const curtidosRef = useRef(null);
 
-    // NOVO: busca nome e foto do usuário logado
+    // Busca nome/foto do usuário e as duas listas da API
     useEffect(() => {
-        fetch("http://localhost:3000/api/usuarios/me", {
-            method: "GET",
-            credentials: "include"
-        })
+        fetch(API_USUARIO, { credentials: "include" })
             .then((res) => {
                 if (!res.ok) throw new Error("Usuário não autenticado.");
                 return res.json();
             })
             .then((dados) => setUsuario(dados.usuario))
             .catch((err) => console.error("Erro ao carregar usuário:", err));
-    }, []);
 
-    // ALTERADO: busca "Seus projetos" e "Curtidos" da API (antes lia /Projetos.json)
-    useEffect(() => {
-        fetch("http://localhost:3000/api/projetos/meus", {
-            method: "GET",
-            credentials: "include"
-        })
+        fetch(`${API}/meus`, { credentials: "include" })
             .then((res) => {
                 if (!res.ok) throw new Error("Erro ao buscar seus projetos.");
                 return res.json();
             })
-            .then((data) => setMeusProjetos(data))
-            .catch((err) => console.error("Erro ao carregar projetos:", err));
+            .then(setMeusProjetos)
+            .catch((err) => console.error(err));
 
-        fetch("http://localhost:3000/api/projetos/curtidos", {
-            method: "GET",
-            credentials: "include"
-        })
+        fetch(`${API}/curtidos`, { credentials: "include" })
             .then((res) => {
-                if (!res.ok) throw new Error("Erro ao buscar projetos curtidos.");
+                if (!res.ok) throw new Error("Erro ao buscar curtidos.");
                 return res.json();
             })
-            .then((data) => setProjetosCurtidos(data))
-            .catch((err) => console.error("Erro ao carregar curtidos:", err));
+            .then(setProjetosCurtidos)
+            .catch((err) => console.error(err));
     }, []);
 
-    const swiperOptions = {
-        modules: [Navigation, Pagination, Scrollbar],
-        direction: "horizontal",
-        slidesPerView: 1,
-        breakpoints: {
-            640: { slidesPerView: 2 },
-            1024: { slidesPerView: 3 },
-        },
-        pagination: {
-            el: ".swiper-pagination",
-            bulletClass: "numeroPagination",
-            bulletActiveClass: "numero-active",
-            renderBullet: (index, className) =>
-                '<span class="' + className + '">' + (index + 1) + "</span>",
-            clickable: true,
-        },
-        navigation: {
-            nextEl: ".swiper-button-next",
-            prevEl: ".swiper-button-prev",
-        },
-        scrollbar: {
-            el: ".swiper-scrollbar",
-        },
-    };
-
-    // ALTERADO: recria os carrosséis quando as listas mudam
+    // Cria os carrosséis depois que os slides estão no DOM
     useEffect(() => {
-        if (meusProjetos.length === 0 && projetosCurtidos.length === 0) return;
+        const criarOpcoes = (container) => ({
+            modules: [Navigation, Pagination, Scrollbar],
+            direction: "horizontal",
+            slidesPerView: 1,
+            breakpoints: {
+                640: { slidesPerView: 2 },
+                1024: { slidesPerView: 3 },
+            },
+            pagination: {
+                el: container.querySelector(".swiper-pagination"),
+                bulletClass: "numeroPagination",
+                bulletActiveClass: "numero-active",
+                renderBullet: (index, className) =>
+                    '<span class="' + className + '">' + (index + 1) + "</span>",
+                clickable: true,
+            },
+            navigation: {
+                nextEl: container.querySelector(".swiper-button-next"),
+                prevEl: container.querySelector(".swiper-button-prev"),
+            },
+        });
 
-        if (swiperMeusProjetosRef.current) {
-            swiperMeusProjetosRef.current.destroy(true, true);
-        }
-        if (swiperCurtidosRef.current) {
-            swiperCurtidosRef.current.destroy(true, true);
-        }
+        let swiperMeus = null;
+        let swiperCurtidos = null;
 
-        swiperMeusProjetosRef.current = new Swiper("#meusProjetos", swiperOptions);
-        swiperCurtidosRef.current = new Swiper("#projetosCurtidos", swiperOptions);
+        if (meusRef.current && meusProjetos.length > 0) {
+            swiperMeus = new Swiper(meusRef.current, criarOpcoes(meusRef.current));
+        }
+        if (curtidosRef.current && projetosCurtidos.length > 0) {
+            swiperCurtidos = new Swiper(curtidosRef.current, criarOpcoes(curtidosRef.current));
+        }
 
         return () => {
-            if (swiperMeusProjetosRef.current) {
-                swiperMeusProjetosRef.current.destroy(true, true);
-                swiperMeusProjetosRef.current = null;
-            }
-            if (swiperCurtidosRef.current) {
-                swiperCurtidosRef.current.destroy(true, true);
-                swiperCurtidosRef.current = null;
-            }
+            if (swiperMeus) swiperMeus.destroy(true, true);
+            if (swiperCurtidos) swiperCurtidos.destroy(true, true);
         };
-    }, [meusProjetos, projetosCurtidos]); // ALTERADO: depende das duas listas
+    }, [meusProjetos, projetosCurtidos]);
 
     return (
         <main>
             <section className="waves">
                 <div className="wave0">
                     <div className="wave0-info">
-                        {/* ALTERADO: foto do banco; se for null/vazia, usa a foto padrão */}
                         <img
-                            src={usuario?.perfil || imgPerfil}
+                            src={usuario?.perfil || IMG_PERFIL_PADRAO}
                             alt=""
                             style={{ height: "25vh", width: "auto" }}
                         />
-                        {/* ALTERADO: nome vindo do banco */}
                         <h1 id="perfil-title">{usuario?.nome || ""}</h1>
                     </div>
                 </div>
@@ -138,55 +115,29 @@ function PerfilContent() {
 
             <section className="conteudo-perfil">
                 <h1 className="title">Seus projetos</h1>
-                <div id="meusProjetos" className="swiper">
-                    <div id="meus-projetos" className="swiper-wrapper">
+                <div id="meusProjetos" className="swiper" ref={meusRef}>
+                    <div className="swiper-wrapper">
                         {meusProjetos.map((projeto) => (
-                            <div className="swiper-slide" data-project-id={projeto.idProjeto} key={projeto.idProjeto}>
-                                <div className="views-curtidas">
-                                    <Link to={`/vizualizarProjeto/${projeto.idProjeto}`}>
-                                        <img src={projeto.indexCapa} alt="" />
-                                        <div className="info-overlay">
-                                            <div className="view-item">
-                                                <span><Eye className="numero-interacoes"/>{projeto.numeroVizualizacoes}</span>
-                                            </div>
-                                            <div className="like-item">
-                                                <span><Heart className="numero-interacoes"/>{projeto.numeroCurtidas}</span>
-                                            </div>
-                                        </div>
-                                    </Link>
-                                </div>
+                            <div className="swiper-slide" key={projeto.idProjeto}>
+                                <CardProjeto projeto={projeto} />
                             </div>
                         ))}
                     </div>
                     <div className="swiper-pagination"></div>
-
                     <div className="swiper-button-prev"></div>
                     <div className="swiper-button-next"></div>
                 </div>
 
                 <h1 className="title">Curtidos</h1>
-                <div id="projetosCurtidos" className="swiper">
-                    <div id="projetos-curtidos" className="swiper-wrapper">
+                <div id="projetosCurtidos" className="swiper" ref={curtidosRef}>
+                    <div className="swiper-wrapper">
                         {projetosCurtidos.map((projeto) => (
-                            <div className="swiper-slide" data-project-id={projeto.idProjeto} key={projeto.idProjeto}>
-                                <div className="views-curtidas">
-                                    <Link to={`/vizualizarProjeto/${projeto.idProjeto}`}>
-                                        <img src={projeto.indexCapa} alt="" />
-                                        <div className="info-overlay">
-                                            <div className="view-item">
-                                                <span><Eye className="numero-interacoes"/>{projeto.numeroVizualizacoes}</span>
-                                            </div>
-                                            <div className="like-item">
-                                                <span><Heart className="numero-interacoes"/>{projeto.numeroCurtidas}</span>
-                                            </div>
-                                        </div>
-                                    </Link>
-                                </div>
+                            <div className="swiper-slide" key={projeto.idProjeto}>
+                                <CardProjeto projeto={projeto} />
                             </div>
                         ))}
                     </div>
                     <div className="swiper-pagination"></div>
-
                     <div className="swiper-button-prev"></div>
                     <div className="swiper-button-next"></div>
                 </div>
