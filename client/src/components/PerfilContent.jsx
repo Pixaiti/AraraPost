@@ -6,6 +6,7 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
 import CardProjeto from "./CardProjeto";
+import AlterarFotoModal from "./AlterarFotoModal";
 
 const API = "http://localhost:3000/api/projetos";
 const API_USUARIO = "http://localhost:3000/api/usuarios/me";
@@ -15,6 +16,7 @@ function PerfilContent() {
     const [usuario, setUsuario] = useState(null);
     const [meusProjetos, setMeusProjetos] = useState([]);
     const [projetosCurtidos, setProjetosCurtidos] = useState([]);
+    const [modalFotoAberto, setModalFotoAberto] = useState(false);
 
     const meusRef = useRef(null);
     const curtidosRef = useRef(null);
@@ -45,6 +47,12 @@ function PerfilContent() {
             .then(setProjetosCurtidos)
             .catch((err) => console.error(err));
     }, []);
+
+    // Depois de salvar, usa a URL devolvida pelo back-end e avisa o Header
+    const handleFotoAtualizada = (novaUrl) => {
+        setUsuario((atual) => (atual ? { ...atual, perfil: novaUrl } : atual));
+        window.dispatchEvent(new CustomEvent("perfil-atualizado", { detail: novaUrl }));
+    };
 
     // Cria os carrosséis depois que os slides estão no DOM
     useEffect(() => {
@@ -91,11 +99,16 @@ function PerfilContent() {
             <section className="waves">
                 <div className="wave0">
                     <div className="wave0-info">
-                        <img
-                            src={usuario?.perfil || IMG_PERFIL_PADRAO}
-                            alt=""
-                            style={{ height: "25vh", width: "auto" }}
-                        />
+                        {/* Clicar na foto abre o card para alterá-la; sem foto, usa perfil.png */}
+                        <button
+                            type="button"
+                            className="perfil-avatar-btn"
+                            title="Alterar foto de perfil"
+                            onClick={() => setModalFotoAberto(true)}
+                            disabled={!usuario}
+                        >
+                            <img src={usuario?.perfil || IMG_PERFIL_PADRAO} alt="Foto de perfil" />
+                        </button>
                         <h1 id="perfil-title">{usuario?.nome || ""}</h1>
                     </div>
                 </div>
@@ -142,6 +155,14 @@ function PerfilContent() {
                     <div className="swiper-button-next"></div>
                 </div>
             </section>
+
+            {modalFotoAberto && (
+                <AlterarFotoModal
+                    fotoAtual={usuario?.perfil || IMG_PERFIL_PADRAO}
+                    onClose={() => setModalFotoAberto(false)}
+                    onSucesso={handleFotoAtualizada}
+                />
+            )}
         </main>
     );
 }

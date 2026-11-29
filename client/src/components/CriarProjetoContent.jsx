@@ -1,6 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import linksImg from "../assets/Imagens/links.png";
+
+const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp", "image/gif"];
+const TAMANHO_MAXIMO = 5 * 1024 * 1024; // 5 MB (mesmo limite do back-end)
 
 function CriarProjetoContent() {
     const navigate = useNavigate();
@@ -33,11 +36,39 @@ function CriarProjetoContent() {
         { value: "biologia", text: "Biologia" },
     ];
 
-    const handleCapaChange = (e) => {
-        const file = e.target.files && e.target.files[0];
+    // Libera da memória a pré-visualização anterior
+    useEffect(() => {
+        return () => {
+            if (previewCapa) URL.revokeObjectURL(previewCapa);
+        };
+    }, [previewCapa]);
+
+    // Valida e guarda a capa escolhida (pelo botão ou arrastando)
+    const selecionarCapa = (file) => {
         if (!file) return;
+
+        if (!TIPOS_IMAGEM.includes(file.type)) {
+            setMensagem("Escolha uma imagem JPG, PNG, WEBP ou GIF.");
+            return;
+        }
+        if (file.size > TAMANHO_MAXIMO) {
+            setMensagem("A imagem deve ter no máximo 5 MB.");
+            return;
+        }
+
+        setMensagem("");
         setArquivoCapa(file);
         setPreviewCapa(URL.createObjectURL(file));
+    };
+
+    const handleCapaChange = (e) => {
+        selecionarCapa(e.target.files && e.target.files[0]);
+        e.target.value = ""; // permite escolher o mesmo arquivo de novo
+    };
+
+    const handleCapaDrop = (e) => {
+        e.preventDefault();
+        selecionarCapa(e.dataTransfer.files && e.dataTransfer.files[0]);
     };
 
     const adicionarTag = (e) => {
@@ -71,14 +102,16 @@ function CriarProjetoContent() {
             return;
         }
 
-        const corpo = {
-            tipo,
-            estagio,
-            titulo: titulo.trim(),
-            descricao: descricao.trim(),
-            tags: escolhas.map((item) => item.value), // NOVO: envia as tags
-            links: [],
-        };
+        // ALTERADO: multipart/form-data, para poder enviar a imagem de capa junto com os dados
+        const corpo = new FormData();
+        corpo.append("tipo", tipo);
+        corpo.append("estagio", estagio);
+        corpo.append("titulo", titulo.trim());
+        corpo.append("descricao", descricao.trim());
+        corpo.append("tags", JSON.stringify(escolhas.map((item) => item.value)));
+        corpo.append("links", JSON.stringify([]));
+        // Sem capa escolhida, o back-end usa a imagem padrão (X.webp)
+        if (arquivoCapa) corpo.append("capa", arquivoCapa);
 
         setEnviando(true);
 
@@ -86,8 +119,8 @@ function CriarProjetoContent() {
             const resposta = await fetch("http://localhost:3000/api/projetos", {
                 method: "POST",
                 credentials: "include",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify(corpo)
+                // sem "Content-Type": o navegador define o multipart com o boundary correto
+                body: corpo
             });
 
             const dados = await resposta.json();
@@ -126,15 +159,19 @@ function CriarProjetoContent() {
             <form onSubmit={handleSubmit}>
                 <section className="main-projeto-criar">
                     <section id="projeto-info">
-                        <div id="input-capa-projeto">
+                        <div
+                            id="input-capa-projeto"
+                            onDragOver={(e) => e.preventDefault()}
+                            onDrop={handleCapaDrop}
+                        >
                             {previewCapa ? (
                                 <img src={previewCapa} alt="" />
                             ) : (
-                                <img src="/assets/Imagens/X.webp" alt="" /> // ALTERADO: caminho público correto (pasta public/Imagens)
+                                <img src="/assets/Imagens/X.webp" alt="" /> // capa padrão quando o usuário não escolhe imagem
                             )}
                             <input
                                 type="file"
-                                accept="image/*"
+                                accept="image/jpeg,image/png,image/webp,image/gif"
                                 id="input-capa-arquivo"
                                 style={{ display: "none" }}
                                 onChange={handleCapaChange}

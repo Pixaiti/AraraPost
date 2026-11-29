@@ -1,4 +1,5 @@
 const pool = require('../config/database');
+const { enviarImagem, removerPorChave } = require('../services/storage');
 
 // Campos padronizados para o front (aliases em camelCase)
 const CAMPOS_PROJETO = `
@@ -41,6 +42,19 @@ const CAPA_PADRAO = '/assets/Imagens/X.webp';
 const MAX_TAGS = 5;
 const MIN_TAGS = 1;
 
+// Em multipart/form-data (envio com imagem) listas chegam como texto JSON; em JSON puro chegam como array
+function lerLista(valor) {
+    if (Array.isArray(valor)) return valor;
+    if (typeof valor !== 'string') return undefined;
+
+    try {
+        const convertido = JSON.parse(valor);
+        return Array.isArray(convertido) ? convertido : undefined;
+    } catch (_) {
+        return undefined;
+    }
+}
+
 // Cria um projeto, vincula o usuário logado como dono, grava tags e links
 async function criarProjeto(req, res) {
     const idUsuario = req.usuario.idusuario;
@@ -54,7 +68,12 @@ async function criarProjeto(req, res) {
         return res.status(401).json({ erro: 'Sessão inválida. Faça login novamente.' });
     }
 
-    const { tipo, estagio, titulo, descricao, capa, links, tags } = req.body;
+    const corpo = req.body || {};
+    const { tipo, estagio, titulo, descricao } = corpo;
+    const tags = lerLista(corpo.tags);
+    const links = lerLista(corpo.links);
+    // A capa vem como arquivo (campo "capa" do multipart). Nunca aceitamos uma URL escolhida pelo cliente.
+    const arquivoCapa = req.file;
 
     if (!titulo || !titulo.trim()) {
         return res.status(400).json({ erro: 'O título é obrigatório.' });
@@ -80,9 +99,25 @@ async function criarProjeto(req, res) {
         return res.status(400).json({ erro: `Um projeto pode ter no máximo ${MAX_TAGS} tags.` });
     }
 
-    const client = await pool.connect();
+    // Envia a capa ao bucket e cria a URL. Sem arquivo, usa a capa padrão (X.webp).
+    let capaEnviada = null;
+    if (arquivoCapa) {
+        try {
+            capaEnviada = await enviarImagem(arquivoCapa.buffer, 'capas');
+        } catch (erro) {
+            if (erro.codigo === 'IMAGEM_INVALIDA') {
+                return res.status(400).json({ erro: erro.message });
+            }
+
+            console.error('Erro ao enviar capa ao bucket:', erro);
+            return res.status(500).json({ erro: 'Não foi possível enviar a imagem de capa.' });
+        }
+    }
+
+    let client;
 
     try {
+        client = await pool.connect();
         await client.query('BEGIN');
 
         const projeto = await client.query(
@@ -94,7 +129,7 @@ async function criarProjeto(req, res) {
                 estagio,
                 titulo.trim(),
                 descricao.trim(),
-                capa && capa.trim() ? capa.trim() : CAPA_PADRAO
+                capaEnviada ? capaEnviada.url : CAPA_PADRAO
             ]
         );
 
@@ -141,15 +176,18 @@ async function criarProjeto(req, res) {
         });
 
     } catch (erro) {
-        await client.query('ROLLBACK');
+        if (client) await client.query('ROLLBACK').catch(() => {});
         console.error('Erro ao criar projeto:', erro);
+
+        // não deixa a capa órfã no bucket se o banco falhou
+        if (capaEnviada) await removerPorChave(capaEnviada.chave).catch(() => {});
 
         return res.status(500).json({
             erro: 'Não foi possível criar o projeto.'
         });
 
     } finally {
-        client.release();
+        if (client) client.release();
     }
 }
 

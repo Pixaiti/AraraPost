@@ -18,6 +18,7 @@ const usuarioRoutes = require('./routes/usuarioRoutes');
 
 app.use('/api/usuarios', usuarioRoutes);
 app.use('/api/perfil', require('./routes/perfilRoute'));
+app.use('/api/arquivos', require('./routes/arquivoRoutes')); // NOVO: entrega as imagens do bucket
 app.use('/api/projetos', require('./routes/projetoRoutes')); // NOVO: rotas de projetos
 
 app.get('/', (req, res) => {

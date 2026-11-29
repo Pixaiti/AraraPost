@@ -18,12 +18,14 @@ const {
     autenticarUsuario
 } = require('../middlewares/autenticacao');
 
+const { receberImagem } = require('../middlewares/upload');
+
 // Rotas fixas vêm antes de "/:id" para não serem confundidas com um id
 router.get('/destaque', autenticarUsuario, listarDestaque);
 router.get('/popular', autenticarUsuario, listarPopular);
 router.get('/recentes', autenticarUsuario, listarRecentes);
 router.get('/recomendados', autenticarUsuario, listarRecomendados);
-router.post('/', autenticarUsuario, criarProjeto);
+router.post('/', autenticarUsuario, receberImagem('capa'), criarProjeto); // capa opcional (multipart)
 router.get('/meus', autenticarUsuario, listarMeusProjetos);
 router.get('/curtidos', autenticarUsuario, listarProjetosCurtidos);
 router.get('/:id', autenticarUsuario, buscarProjeto);

@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Link } from "react-router-dom";
 import logo from "../assets/Imagens/AraraPostLogo.png";
 import imgPerfil from "../assets/Imagens/perfil.png";
@@ -7,6 +7,20 @@ import AuthModal from "./AuthModal";
  
 function Header() {
     const [modalAberto, setModalAberto] = useState(null);
+    const [fotoPerfil, setFotoPerfil] = useState(null); // URL da foto do usuário logado (null = perfil.png)
+
+    // Busca a foto do usuário logado; sem login (401) ou sem foto, mantém o perfil.png
+    useEffect(() => {
+        fetch("http://localhost:3000/api/usuarios/me", { credentials: "include" })
+            .then((res) => (res.ok ? res.json() : null))
+            .then((dados) => setFotoPerfil(dados?.usuario?.perfil || null))
+            .catch(() => {});
+
+        // A página de perfil avisa quando a foto é trocada
+        const atualizar = (e) => setFotoPerfil(e.detail || null);
+        window.addEventListener("perfil-atualizado", atualizar);
+        return () => window.removeEventListener("perfil-atualizado", atualizar);
+    }, []);
  
     return (
         <>
@@ -35,7 +49,13 @@ function Header() {
                     </li>
                     <li>
                         <Link to="/perfil">
-                            <img src={imgPerfil} alt="Perfil" style={{ height: '5vh' }} />
+                            <img
+                                src={fotoPerfil || imgPerfil}
+                                alt="Perfil"
+                                style={fotoPerfil
+                                    ? { height: '5vh', width: '5vh', borderRadius: '50%', objectFit: 'cover' }
+                                    : { height: '5vh' }}
+                            />
                         </Link>
                     </li>
                     <li>
