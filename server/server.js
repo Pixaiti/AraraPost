@@ -6,10 +6,17 @@ const pool = require('./config/database');
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+app.set('trust proxy', 1);
 app.use(cookieParser());
 
+const origensPermitidas = [
+    'http://localhost:5173',
+    'https://arara-post.vercel.app',
+    process.env.FRONTEND_URL
+].filter(Boolean);
+
 app.use(cors({
-    origin: 'http://localhost:5173',
+    origin: origensPermitidas,
     credentials: true
 }));
 app.use(express.json());

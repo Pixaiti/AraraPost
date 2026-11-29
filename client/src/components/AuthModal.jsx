@@ -2,6 +2,7 @@ import { useState } from "react";
 import imgGithub from "../assets/Imagens/github.png";
 import imgGoogle from "../assets/Imagens/google.png";
 import imgLinkedin from "../assets/Imagens/linkedin.png";
+import { API_URL } from "../config/api";
 
 function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a prop onLogin (opcional)
     const [tipo, setTipo] = useState(tipoInicial); // "login" | "cadastro"
@@ -34,7 +35,7 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
         setMensagem("");
 
         try {
-            const resposta = await fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/usuarios", {
+            const resposta = await fetch(`${API_URL}/api/usuarios`, {
                 method: "POST",
                 credentials: "include",
                 headers: {
@@ -82,7 +83,7 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
         setMensagem("");
 
         try {
-            const resposta = await fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/usuarios/login", {
+            const resposta = await fetch(`${API_URL}/api/usuarios/login`, {
                 method: "POST",
                 credentials: "include", // NOVO: necessário para o navegador aceitar o cookie "token"
                 headers: {

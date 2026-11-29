@@ -1,41 +1,251 @@
-const { lerObjeto, chaveValida } = require('../services/storage');
+const pool = require('../config/database');
+const jwt = require('jsonwebtoken');
+const { randomUUID } = require('crypto');
+const bcrypt = require('bcrypt');
 
-// Entrega uma imagem guardada no bucket (bucket privado: só o back-end tem as credenciais)
-async function servirArquivo(req, res) {
-    const chave = `${req.params.pasta}/${req.params.arquivo}`;
+const ehProducao = process.env.NODE_ENV === 'production';
 
-    if (!chaveValida(chave)) {
-        return res.status(404).json({ erro: 'Arquivo não encontrado.' });
+const opcoesCookie = {
+    httpOnly: true,
+    secure: ehProducao,
+    sameSite: ehProducao ? 'none' : 'lax',
+    path: '/'
+};
+
+async function cadastrarUsuario(req, res) {
+    const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const { nome, email, gitHub, linkedIn, senha } = req.body;
+
+    // Validação básica
+    if (!nome || !email || !senha) {
+        return res.status(400).json({
+            erro: 'Nome, e-mail e senha são obrigatórios.'
+        });
     }
 
+    if (!emailValido.test(email.trim())) {
+        return res.status(400).json({
+            erro: 'Digite um endereço de e-mail válido.'
+        });
+    }
+
+    if (!emailValido.test(email.trim())) {
+        return res.status(400).json({
+            erro: 'Digite um endereço de e-mail válido.'
+        });
+    }
+
+    const client = await pool.connect();
+
     try {
-        const objeto = await lerObjeto(chave);
+        await client.query('BEGIN');
 
-        res.set({
-            'Content-Type': objeto.ContentType || 'application/octet-stream',
-            'Cache-Control': 'public, max-age=31536000, immutable',
-            'X-Content-Type-Options': 'nosniff',
-            // o front (localhost:5173) exibe a imagem vinda de outra origem (localhost:3000)
-            'Cross-Origin-Resource-Policy': 'cross-origin'
-        });
-        if (objeto.ContentLength != null) {
-            res.set('Content-Length', String(objeto.ContentLength));
-        }
+        // Gera o identificador único
+        const authId = randomUUID();
 
-        objeto.Body.on('error', (erro) => {
-            console.error('Erro ao transmitir arquivo:', erro);
-            res.destroy(erro);
+        // Gera o hash da senha
+        const senhaHash = await bcrypt.hash(senha, 12);
+
+        // Cadastra o usuário
+        const usuario = await client.query(
+            `INSERT INTO usuario
+            (authid, nome, email, github, linkedin, senha_hash)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            RETURNING idusuario, authid, nome, email`,
+            [
+                authId,
+                nome.trim(),
+                email.trim().toLowerCase(),
+                gitHub || null,
+                linkedIn || null,
+                senhaHash
+            ]
+        );
+
+        const idUsuario = usuario.rows[0].idusuario;
+
+        // Inicializa todas as tags com peso zero
+        await client.query(
+            `INSERT INTO usuario_tag (idusuario, idtag, peso)
+             SELECT $1, idtag, 0
+             FROM tag`,
+            [idUsuario]
+        );
+
+        // Gera o token de autenticação
+        const token = jwt.sign(
+            {
+                idusuario: usuario.rows[0].idusuario,
+                authid: usuario.rows[0].authid
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: '7d'
+            }
+        );
+
+        await client.query('COMMIT');
+
+        // Cria o cookie de autenticação
+        res.cookie('token', token, {
+            ...opcoesCookie,
+            maxAge: 7 * 24 * 60 * 60 * 1000
         });
-        objeto.Body.pipe(res);
+
+        // Retorna os dados do usuário
+        return res.status(201).json({
+            mensagem: 'Usuário cadastrado e autenticado com sucesso!',
+            usuario: usuario.rows[0]
+        });
 
     } catch (erro) {
-        if (erro.name === 'NoSuchKey' || erro.$metadata?.httpStatusCode === 404) {
-            return res.status(404).json({ erro: 'Arquivo não encontrado.' });
+        await client.query('ROLLBACK');
+
+        console.error('Erro no cadastro:', erro);
+
+        if (erro.code === '23505') {
+            return res.status(409).json({
+                erro: 'Este e-mail já está cadastrado.'
+            });
         }
 
-        console.error('Erro ao buscar arquivo no bucket:', erro);
-        return res.status(500).json({ erro: 'Não foi possível carregar o arquivo.' });
+        return res.status(500).json({
+            erro: 'Não foi possível cadastrar o usuário.'
+        });
+
+    } finally {
+        client.release();
     }
 }
 
-module.exports = { servirArquivo };
+async function buscarUsuarioAutenticado(req, res) {
+    try {
+        const idUsuario = req.usuario.idusuario;
+
+        const resultado = await pool.query(
+            `SELECT
+                idusuario,
+                authid,
+                nome,
+                email,
+                perfil
+             FROM usuario
+             WHERE idusuario = $1`,
+            [idUsuario]
+        );
+
+        if (resultado.rows.length === 0) {
+            return res.status(404).json({
+                erro: 'Usuário não encontrado.'
+            });
+        }
+
+        return res.status(200).json({
+            usuario: resultado.rows[0]
+        });
+
+    } catch (erro) {
+        console.error('Erro ao buscar usuário:', erro);
+
+        return res.status(500).json({
+            erro: 'Não foi possível recuperar o usuário.'
+        });
+    }
+}
+
+
+async function loginUsuario(req, res) {
+    const { email, senha } = req.body;
+
+    if (!email || !senha) {
+        return res.status(400).json({
+            erro: 'E-mail e senha são obrigatórios.'
+        });
+    }
+
+    try {
+        // Procura o usuário pelo e-mail
+        const resultado = await pool.query(
+            `SELECT
+                idusuario,
+                authid,
+                nome,
+                email,
+                senha_hash
+             FROM usuario
+             WHERE email = $1`,
+            [email.trim().toLowerCase()]
+        );
+
+        if (resultado.rows.length === 0) {
+            return res.status(401).json({
+                erro: 'E-mail ou senha incorretos.'
+            });
+        }
+
+        const usuario = resultado.rows[0];
+
+        // Compara a senha informada com o hash armazenado
+        const senhaCorreta = await bcrypt.compare(
+            senha,
+            usuario.senha_hash
+        );
+
+        if (!senhaCorreta) {
+            return res.status(401).json({
+                erro: 'E-mail ou senha incorretos.'
+            });
+        }
+
+        // Gera o JWT
+        const token = jwt.sign(
+            {
+                idusuario: usuario.idusuario,
+                authid: usuario.authid
+            },
+            process.env.JWT_SECRET,
+            {
+                expiresIn: '7d'
+            }
+        );
+
+        // Cria o cookie de autenticação
+        res.cookie('token', token, {
+            ...opcoesCookie,
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        });
+
+        return res.status(200).json({
+            mensagem: 'Login realizado com sucesso!',
+            usuario: {
+                idusuario: usuario.idusuario,
+                authid: usuario.authid,
+                nome: usuario.nome,
+                email: usuario.email
+            }
+        });
+
+    } catch (erro) {
+        console.error('Erro no login:', erro);
+
+        return res.status(500).json({
+            erro: 'Não foi possível realizar o login.'
+        });
+    }
+}
+
+// Encerra a sessão: apaga o cookie "token" (mesmas opções usadas ao criá-lo)
+function logoutUsuario(req, res) {
+    res.clearCookie('token', opcoesCookie);
+
+    return res.status(200).json({
+        mensagem: 'Logout realizado com sucesso!'
+    });
+}
+
+module.exports = {
+    cadastrarUsuario,
+    buscarUsuarioAutenticado,
+    loginUsuario,
+    logoutUsuario
+};

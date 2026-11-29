@@ -7,8 +7,9 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
 import CardProjeto from "./CardProjeto";
+import { API_URL } from "../config/api";
 
-const API = process.env.API_PUBLIC_URL || "http://localhost:3000/api/projetos";
+const API = `${API_URL}/api/projetos`;
 
 function ExplorarContent() {
     const [popular, setPopular] = useState([]); // NOVO: vem da API

@@ -4,6 +4,7 @@ import logo from "../assets/Imagens/AraraPostLogo.png";
 import imgDarkMode from "../assets/Imagens/DarkMode.png";
 import AuthModal from "./AuthModal";
 import Logout from "./LogOut";
+import { API_URL } from "../config/api";
 
 const IMG_PERFIL_PADRAO = "/assets/Imagens/perfil.png";
 const CHAVE_TEMA = "tema"; // localStorage: "escuro" | "claro"
@@ -32,7 +33,7 @@ function Header() {
 
     // Pergunta ao back-end quem está logado (o cookie "token" vai junto)
     const carregarUsuario = useCallback(() => {
-        return fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/usuarios/me", { credentials: "include" })
+        return fetch(`${API_URL}/api/usuarios/me`, { credentials: "include" })
             .then((res) => (res.ok ? res.json() : null))
             .then((dados) => {
                 setLogado(Boolean(dados?.usuario));

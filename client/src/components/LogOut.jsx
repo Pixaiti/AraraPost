@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { API_URL } from "../config/api";
 
 function Logout({ onLogoutSuccess, onCancel }) {
     const [carregando, setCarregando] = useState(false);
@@ -9,7 +10,7 @@ function Logout({ onLogoutSuccess, onCancel }) {
         setMensagem("");
 
         try {
-            const resposta = await fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/usuarios/logout", {
+            const resposta = await fetch(`${API_URL}/api/usuarios/logout`, {
                 method: "POST",
                 credentials: "include",
             });

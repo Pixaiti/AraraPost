@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import linksImg from "../assets/Imagens/links.png";
+import { API_URL } from "../config/api";
 
 const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const TAMANHO_MAXIMO = 5 * 1024 * 1024; // 5 MB (mesmo limite do back-end)
@@ -116,7 +117,7 @@ function CriarProjetoContent() {
         setEnviando(true);
 
         try {
-            const resposta = await fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/projetos", {
+            const resposta = await fetch(`${API_URL}/api/projetos`, {
                 method: "POST",
                 credentials: "include",
                 // sem "Content-Type": o navegador define o multipart com o boundary correto
