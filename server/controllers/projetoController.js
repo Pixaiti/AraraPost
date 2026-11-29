@@ -16,14 +16,32 @@ const CAMPOS_PROJETO = `
 `;
 
 // Cria um projeto, vincula o usuário logado como dono e salva os links (se houver)
+const CAPA_PADRAO = 'public/assets/Imagens/X.webp'; // NOVO: caminho público usado quando o usuário não envia capa
+
+// Valores aceitos pelo front (CriarProjetoContent.jsx)
+const TIPOS_VALIDOS = [
+    'pessoal', 'corporativo', 'institucional', 'social',
+    'academico', 'cultural', 'governamental'
+];
+const ESTAGIOS_VALIDOS = ['Semente', 'Broto', 'Arvore'];
+
+// Cria um projeto, vincula o usuário logado como dono e salva os links (se houver)
 async function criarProjeto(req, res) {
     const idUsuario = req.usuario.idusuario;
-    const { tipo, estagio, visibilidade, situacaoProjeto, titulo, descricao, capa, links } = req.body;
+    const { tipo, estagio, titulo, descricao, capa, links } = req.body; // ALTERADO: visibilidade e situacaoProjeto ignoradas por enquanto
 
-    if (!tipo || !estagio || !titulo || !descricao) {
-        return res.status(400).json({
-            erro: 'Tipo, estágio, título e descrição são obrigatórios.'
-        });
+    // NOVO: validações com mensagem específica para cada campo
+    if (!titulo || !titulo.trim()) {
+        return res.status(400).json({ erro: 'O título é obrigatório.' });
+    }
+    if (!descricao || !descricao.trim()) {
+        return res.status(400).json({ erro: 'A descrição é obrigatória.' });
+    }
+    if (!TIPOS_VALIDOS.includes(tipo)) {
+        return res.status(400).json({ erro: 'Tipo de projeto inválido.' });
+    }
+    if (!ESTAGIOS_VALIDOS.includes(estagio)) {
+        return res.status(400).json({ erro: 'Estágio do projeto inválido.' });
     }
 
     const client = await pool.connect();
@@ -31,36 +49,33 @@ async function criarProjeto(req, res) {
     try {
         await client.query('BEGIN');
 
+        // ALTERADO: visibilidade e situação usam o padrão do banco (publico / ativo)
         const projeto = await client.query(
             `INSERT INTO projeto
-                (tipo, estagio, visibilidade, situacaoProjeto, titulo, descricao, capa)
-             VALUES ($1, $2, $3, $4, $5, $6, $7)
+                (tipo, estagio, titulo, descricao, capa)
+             VALUES ($1, $2, $3, $4, $5)
              RETURNING idprojeto`,
             [
                 tipo,
                 estagio,
-                visibilidade || 'publico',       // padrão do schema, feito no JS para ficar explícito
-                situacaoProjeto || 'ativo',      // padrão do schema
                 titulo.trim(),
-                descricao,
-                capa || null
+                descricao.trim(),
+                capa && capa.trim() ? capa.trim() : CAPA_PADRAO // NOVO: capa padrão quando não enviada
             ]
         );
 
-        // Postgres devolve em minúsculo: idprojeto
         const idProjeto = projeto.rows[0].idprojeto;
 
-        // Vincula o criador como dono
         await client.query(
             `INSERT INTO donoProjeto (idUsuario, idProjeto, cargoProjeto)
              VALUES ($1, $2, 'dono')`,
             [idUsuario, idProjeto]
         );
 
-        // Salva os links, se foram enviados
+        // Salva os links, ignorando os que não têm URL
         if (Array.isArray(links)) {
             for (const link of links) {
-                if (!link?.url) continue;
+                if (!link?.url || !link.url.trim()) continue;
 
                 await client.query(
                     `INSERT INTO links_projetos (idProjeto, titulo, url)
@@ -81,13 +96,6 @@ async function criarProjeto(req, res) {
         await client.query('ROLLBACK');
 
         console.error('Erro ao criar projeto:', erro);
-
-        // 23514 = violação de CHECK (visibilidade ou situação com valor inválido)
-        if (erro.code === '23514') {
-            return res.status(400).json({
-                erro: 'Visibilidade ou situação do projeto inválida.'
-            });
-        }
 
         return res.status(500).json({
             erro: 'Não foi possível criar o projeto.'
