@@ -6,7 +6,7 @@ export function UsuarioProvider({ children }) {
     const [usuario, setUsuario] = useState(null);
 
     useEffect(() => {
-        fetch("http://localhost:3000/api/usuarios/me", { credentials: "include" })
+        fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/usuarios/me", { credentials: "include" })
             .then((res) => (res.ok ? res.json() : null))
             .then((dados) => setUsuario(dados?.usuario ?? null))
             .catch(() => setUsuario(null));

@@ -9,7 +9,7 @@ function Logout({ onLogoutSuccess, onCancel }) {
         setMensagem("");
 
         try {
-            const resposta = await fetch("http://localhost:3000/api/usuarios/logout", {
+            const resposta = await fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/usuarios/logout", {
                 method: "POST",
                 credentials: "include",
             });

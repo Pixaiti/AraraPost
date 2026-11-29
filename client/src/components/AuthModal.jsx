@@ -34,7 +34,7 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
         setMensagem("");
 
         try {
-            const resposta = await fetch("http://localhost:3000/api/usuarios", {
+            const resposta = await fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/usuarios", {
                 method: "POST",
                 credentials: "include",
                 headers: {
@@ -82,7 +82,7 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
         setMensagem("");
 
         try {
-            const resposta = await fetch("http://localhost:3000/api/usuarios/login", {
+            const resposta = await fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/usuarios/login", {
                 method: "POST",
                 credentials: "include", // NOVO: necessário para o navegador aceitar o cookie "token"
                 headers: {

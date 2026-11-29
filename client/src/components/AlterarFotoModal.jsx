@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 
-const API_FOTO = "http://localhost:3000/api/perfil/foto";
+const API_FOTO = process.env.API_PUBLIC_URL || "http://localhost:3000/api/perfil/foto";
 const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 const TAMANHO_MAXIMO = 5 * 1024 * 1024; // 5 MB (mesmo limite do back-end)
 

@@ -16,7 +16,7 @@ function ProjetoContent() {
     // ALTERADO: busca o projeto na API (antes lia Projetos.json)
     useEffect(() => {
         setCarregando(true);
-        fetch(`http://localhost:3000/api/projetos/${id}`, {
+        fetch(process.env.API_PUBLIC_URL || `http://localhost:3000/api/projetos/${id}`, {
             method: "GET",
             credentials: "include" // NOVO: envia o cookie "token"
         })
@@ -42,7 +42,7 @@ function ProjetoContent() {
         if (!projeto || visualizacaoRegistrada.current) return;
         visualizacaoRegistrada.current = true;
 
-        fetch(`http://localhost:3000/api/projetos/${id}/visualizar`, {
+        fetch(process.env.API_PUBLIC_URL || `http://localhost:3000/api/projetos/${id}/visualizar`, {
             method: "POST",
             credentials: "include"
         }).catch((err) => console.error("Erro ao registrar visualização:", err));
@@ -51,7 +51,7 @@ function ProjetoContent() {
     // NOVO: curtir/descurtir; atualiza o contador com o valor que a API devolve
     async function handleCurtir() {
         try {
-            const resposta = await fetch(`http://localhost:3000/api/projetos/${id}/curtir`, {
+            const resposta = await fetch(process.env.API_PUBLIC_URL || `http://localhost:3000/api/projetos/${id}/curtir`, {
                 method: "POST",
                 credentials: "include"
             });
@@ -79,7 +79,7 @@ function ProjetoContent() {
         setErroApagar("");
 
         try {
-            const resposta = await fetch(`http://localhost:3000/api/projetos/${id}`, {
+            const resposta = await fetch(process.env.API_PUBLIC_URL || `http://localhost:3000/api/projetos/${id}`, {
                 method: "DELETE",
                 credentials: "include"
             });

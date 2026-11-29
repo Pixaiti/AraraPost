@@ -8,7 +8,7 @@ import "swiper/css/scrollbar";
 import CardProjeto from "./CardProjeto";
 import { useUsuario } from "../context/UsuarioContext";
 
-const API = "http://localhost:3000/api/projetos";
+const API = process.env.API_PUBLIC_URL || "http://localhost:3000/api/projetos";
 const IMG_PERFIL_PADRAO = "/assets/Imagens/perfil.png";
 
 function PerfilContent() {
@@ -89,7 +89,7 @@ function PerfilContent() {
         formData.append("foto", arquivo);
 
         try {
-            const resposta = await fetch("http://localhost:3000/api/perfil/foto", {
+            const resposta = await fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/perfil/foto", {
                 method: "PUT",
                 credentials: "include",
                 body: formData,

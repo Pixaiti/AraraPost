@@ -116,7 +116,7 @@ function CriarProjetoContent() {
         setEnviando(true);
 
         try {
-            const resposta = await fetch("http://localhost:3000/api/projetos", {
+            const resposta = await fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/projetos", {
                 method: "POST",
                 credentials: "include",
                 // sem "Content-Type": o navegador define o multipart com o boundary correto

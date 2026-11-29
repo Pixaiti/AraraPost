@@ -32,7 +32,7 @@ function Header() {
 
     // Pergunta ao back-end quem está logado (o cookie "token" vai junto)
     const carregarUsuario = useCallback(() => {
-        return fetch("http://localhost:3000/api/usuarios/me", { credentials: "include" })
+        return fetch(process.env.API_PUBLIC_URL || "http://localhost:3000/api/usuarios/me", { credentials: "include" })
             .then((res) => (res.ok ? res.json() : null))
             .then((dados) => {
                 setLogado(Boolean(dados?.usuario));
