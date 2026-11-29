@@ -262,6 +262,18 @@ header {
     font-size: medium;
 }
 
+.logOut {
+    background-color: transparent;
+    padding: 1vh 1.5vh;
+    color: var(--Preto);
+    border-color: var(--Preto);
+    border-radius: 1vh;
+    cursor: pointer;
+    font-weight: 600;
+    border: 2px solid;
+    font-size: medium;
+}
+
 .auth-overlay {
     position: fixed;
     inset: 0;
