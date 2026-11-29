@@ -12,6 +12,9 @@ function Header() {
     const [logoutAberto, setLogoutAberto] = useState(false);
     const [logado, setLogado] = useState(null);             // null = ainda verificando | true | false
     const [fotoPerfil, setFotoPerfil] = useState(null);     // URL da foto do usuário logado (null = perfil.png)
+    const [modoEscuro, setModoEscuro] = useState(() =>
+        document.documentElement.classList.contains("modo-escuro")
+    );
     // Texto da barra de pesquisa (se já estamos em /explorar?q=..., começa com o termo pesquisado)
     const [pesquisa, setPesquisa] = useState(() =>
         window.location.pathname === "/explorar"
@@ -61,6 +64,11 @@ function Header() {
         setFotoPerfil(null);
         setLogoutAberto(false);
         navigate("/");
+    };
+
+    const alternarTema = () => {
+        const escuro = document.documentElement.classList.toggle("modo-escuro");
+        setModoEscuro(escuro);
     };
 
     return (
@@ -114,8 +122,15 @@ function Header() {
                         </Link>
                     </li>
                     <li>
-                        <button className="darkMode" id="darkMode">
-                            <img src={imgDarkMode} alt="Modo Escuro" style={{ height: '4vh' }} />
+                        <button
+                            className="darkMode"
+                            id="darkMode"
+                            type="button"
+                            aria-label={modoEscuro ? "Ativar modo claro" : "Ativar modo escuro"}
+                            aria-pressed={modoEscuro}
+                            onClick={alternarTema}
+                        >
+                            <img src={imgDarkMode} alt="" style={{ height: '4vh' }} />
                         </button>
                     </li>
                 </ul>
