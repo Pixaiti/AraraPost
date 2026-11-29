@@ -1,17 +1,29 @@
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useLayoutEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../assets/Imagens/AraraPostLogo.png";
 import imgDarkMode from "../assets/Imagens/DarkMode.png";
 import AuthModal from "./AuthModal";
+import Logout from "./LogOut";
 
 const IMG_PERFIL_PADRAO = "/assets/Imagens/perfil.png";
+const CHAVE_TEMA = "tema"; // localStorage: "escuro" | "claro"
+
+// Lê a escolha de tema salva (o localStorage pode estar bloqueado, por isso o try/catch)
+function temaSalvoEscuro() {
+    try {
+        return localStorage.getItem(CHAVE_TEMA) === "escuro";
+    } catch (_) {
+        return false;
+    }
+}
 
 function Header() {
     const navigate = useNavigate();
     const [modalAberto, setModalAberto] = useState(null);   // "login" | "cadastro" | null
+    const [logoutAberto, setLogoutAberto] = useState(false); // card de confirmação de logout
     const [logado, setLogado] = useState(null);             // null = ainda verificando | true | false
     const [fotoPerfil, setFotoPerfil] = useState(null);     // URL da foto do usuário logado (null = perfil.png)
-    const [modoEscuro, setModoEscuro] = useState(false);    // NOVO: estado do modo escuro
+    const [modoEscuro, setModoEscuro] = useState(temaSalvoEscuro); // tema escolhido (lembrado entre visitas)
     const [pesquisa, setPesquisa] = useState(() =>
         window.location.pathname === "/explorar"
             ? new URLSearchParams(window.location.search).get("q") || ""
@@ -38,12 +50,18 @@ function Header() {
         return () => window.removeEventListener("perfil-atualizado", atualizar);
     }, [carregarUsuario]);
 
-    // NOVO: alterna o tema escuro (ajuste se você já tiver essa lógica em outro lugar)
+    // Aplica o tema na página (classe "modo-escuro" no <html>, que o App.css usa em ":root.modo-escuro").
+    // useLayoutEffect roda antes da tela ser pintada, evitando piscar o tema claro.
+    useLayoutEffect(() => {
+        document.documentElement.classList.toggle("modo-escuro", modoEscuro);
+    }, [modoEscuro]);
+
     const alternarTema = () => {
-        setModoEscuro((atual) => {
-            document.documentElement.classList.toggle("dark", !atual);
-            return !atual;
-        });
+        const novo = !modoEscuro;
+        setModoEscuro(novo);
+        try {
+            localStorage.setItem(CHAVE_TEMA, novo ? "escuro" : "claro");
+        } catch (_) { /* sem localStorage: o tema vale só nesta visita */ }
     };
 
     // Enter na barra de pesquisa: vai para /explorar com o termo
@@ -60,6 +78,14 @@ function Header() {
     const handleLogin = () => {
         setModalAberto(null);
         carregarUsuario();
+    };
+
+    // Logout concluído: limpa o estado do Header e volta para o início
+    const handleLogoutSucesso = () => {
+        setLogado(false);
+        setFotoPerfil(null);
+        setLogoutAberto(false);
+        navigate("/");
     };
 
     return (
@@ -84,28 +110,31 @@ function Header() {
                 />
 
                 <ul className="nav2">
-                    <li>
-                        <button className="login" id="login" onClick={() => setModalAberto("login")}>
-                            Entrar
-                        </button>
-                    </li>
-                    <li>
-                        <button className="cadastro" id="cadastro" onClick={() => setModalAberto("cadastro")}>
-                            Cadastrar
-                        </button>
-                    </li>
+                    {/* Deslogado: Entrar e Cadastrar. Logado: só o botão Sair. */}
+                    {logado === false && (
+                        <>
+                            <li>
+                                <button className="login" id="login" onClick={() => setModalAberto("login")}>
+                                    Entrar
+                                </button>
+                            </li>
+                            <li>
+                                <button className="cadastro" id="cadastro" onClick={() => setModalAberto("cadastro")}>
+                                    Cadastrar
+                                </button>
+                            </li>
+                        </>
+                    )}
+                    {logado === true && (
+                        <li>
+                            <button className="logOut" id="logOut" onClick={() => setLogoutAberto(true)}>
+                                Sair
+                            </button>
+                        </li>
+                    )}
                     <li>
                         <Link to="/perfil">
-                            <img
-                                src={fotoPerfil || IMG_PERFIL_PADRAO}
-                                alt="Perfil"
-                                style={{
-                                    height: '5vh',
-                                    width: '5vh',
-                                    borderRadius: '50%',
-                                    objectFit: 'cover',
-                                }}
-                            />
+                            <img className="header-avatar" src={fotoPerfil || IMG_PERFIL_PADRAO} alt="Perfil" />
                         </Link>
                     </li>
                     <li>
@@ -140,6 +169,20 @@ function Header() {
                 onClose={() => setModalAberto(null)}
                 onLogin={handleLogin}
             />
+        )}
+
+        {logoutAberto && (
+            <div
+                className="auth-overlay"
+                onClick={(e) => {
+                    if (e.target === e.currentTarget) setLogoutAberto(false);
+                }}
+            >
+                <Logout
+                    onLogoutSuccess={handleLogoutSucesso}
+                    onCancel={() => setLogoutAberto(false)}
+                />
+            </div>
         )}
         </>
     );

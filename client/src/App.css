@@ -18,24 +18,26 @@
         --texto-superficie: #111827;
     }
 
-    :root.modo-escuro {
+    /* Modo escuro: mesmos matizes da marca (ciano e verde-menta), mas profundos e saturados,
+       sobre um azul-marinho. --destaque é o ciano vivo, usado em textos e botões de destaque. */
+     :root.modo-escuro {
         color-scheme: dark;
-        --fundo: #111820;
-        --Preto: #e6edf3;
-        --Preto75: #c4d1dc;
-        --Preto50: #94a5b4;
-        --azul: #1e6382;
-        --azul50: #1e638299;
-        --azul25: #1e638266;
-        --verde: #234f3d;
-        --verde50: #234f3d99;
-        --verde25: #234f3d66;
-        --borda-imagem: rgba(230, 237, 243, 0.6);
-        --superficie: #1c2630;
-        --borda-superficie: #354452;
-        --texto-superficie: #e6edf3;
+        --fundo: #0b1220;
+        --Preto: #e8eef7;
+        --Preto75: #bac6d9;
+        --Preto50: #8896ae;
+        --azul: #1ba3e7;
+        --azul50: #1b9ddf9c;
+        --azul25: #199ee067;
+        --verde: #269b6e;
+        --verde50: #269b6e93;
+        --verde25: #269b6e5d;
+        --borda-imagem: rgba(232, 238, 247, 0.35);
+        --superficie: #131c2e;
+        --borda-superficie: #263450;
+        --texto-superficie: #e8eef7;
+        --destaque: #5ccbff;
     }
-
     @font-face {
         font-family: 'Fustat';
         src: url(./assets/Fonts/Fustat/Fustat-VariableFont_wght.ttf);
@@ -499,7 +501,7 @@
         margin-top: 8vh;
         color: var(--Preto);
         font-size: 3vh;
-        margin-left: 6vw;
+        margin-left: 10%;
         margin-bottom: 2vh;
     }
 
@@ -561,7 +563,7 @@
         margin-top: 70vh;
         color: var(--Preto);
         font-size: 3vh;
-        margin-left: 6vw;
+        margin-left: 10%;
         margin-bottom: 1vh;
     }
 
@@ -588,14 +590,14 @@
         margin-top: 2vh;
         color: var(--Preto);
         font-size: 3vh;
-        margin-left: 6vw;
+        margin-left: 10%;
         margin-bottom: 1vh;
     }
 
     #recomendadosTitle {
         color: var(--Preto);
         font-size: 3vh;
-        margin-left: 6vw;
+        margin-left: 10%;
         margin-bottom: 1vh;
     }
 
@@ -967,7 +969,7 @@
     .conteudo-perfil .title {
         margin-top: 8vh;
         margin-bottom: 2vh;
-        margin-left: 0;
+        margin-left: 15vh;
         color: var(--Preto);
         font-size: 3vh;
     }
@@ -2001,3 +2003,101 @@
     .swiper .swiper-pagination:not(:has(.numeroPagination + .numeroPagination)) {
         display: none;
     }
+
+    /* <MODO ESCURO: AJUSTES> */
+    /* As cores vêm das variáveis de ":root.modo-escuro" (no topo do arquivo). Aqui ficam só os
+       ajustes de elementos que tinham cor fixa ou usavam a cor padrão do navegador. */
+
+    /* texto padrão (títulos de cards, parágrafos etc. que não definem cor) */
+    :root.modo-escuro body {
+        color: var(--Preto);
+    }
+
+    /* ícones e logo escuros (cinza/preto) precisam ficar claros sobre fundos escuros */
+    :root.modo-escuro .logo,
+    :root.modo-escuro .darkMode img,
+    :root.modo-escuro .imagens img {
+        filter: invert(1);
+    }
+
+    /* foto de perfil genérica (perfil.png): fica branca, como a arara do logo.
+       Fotos enviadas pelos usuários têm outra URL e não são afetadas. */
+    :root.modo-escuro img[src$="/assets/Imagens/perfil.png"] {
+        filter: invert(1);
+    }
+
+    /* no perfil, o hover escurece a foto: mantém o branco junto */
+    :root.modo-escuro .perfil-avatar-btn:not(:disabled):hover img[src$="/assets/Imagens/perfil.png"] {
+        filter: invert(1) brightness(0.75);
+    }
+
+    /* barra de pesquisa: a imagem da lupa tem fundo branco, então a barra fica branca também */
+    :root.modo-escuro .searchBar {
+        background-color: #ffffff;
+        color: #111820;
+    }
+
+    :root.modo-escuro .searchBar::placeholder {
+        color: #5b6b7a;
+    }
+
+    /* campos de formulário */
+    :root.modo-escuro .inputs input,
+    :root.modo-escuro #input-estagio {
+        color: var(--Preto);
+    }
+
+    :root.modo-escuro #input-titulo,
+    :root.modo-escuro #input-tipo,
+    :root.modo-escuro #input-descricao {
+        background-color: var(--superficie);
+        color: var(--Preto);
+        border: 1px solid var(--borda-superficie);
+    }
+
+    /* azul escuro do tema não tem contraste suficiente como cor de TEXTO: usa um azul mais claro */
+    :root.modo-escuro .numero-active,
+    :root.modo-escuro #numero-404,
+    :root.modo-escuro .membro-cargo {
+        color: var(--destaque);
+    }
+
+    /* botão de destaque: ciano vivo com texto escuro (mais contraste e personalidade) */
+    :root.modo-escuro .cadastro {
+        background-color: var(--destaque);
+        border-color: var(--destaque);
+        color: #0b1220;
+    }
+
+    :root.modo-escuro .btn-confirmar-logout {
+        background-color: var(--destaque);
+        border-color: var(--destaque);
+        color: #0b1220;
+    }
+
+    /* sombras de verdade (as claras são quase invisíveis no escuro) */
+    :root.modo-escuro .card-logout,
+    :root.modo-escuro .foto-card,
+    :root.modo-escuro .membro-card,
+    :root.modo-escuro .feedback-card {
+        box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+
+    :root.modo-escuro .main-CadastroLogin {
+        box-shadow: 0 0 40px 4px rgba(92, 203, 255, 0.12);
+    }
+
+    :root.modo-escuro ::selection {
+        background: var(--destaque);
+        color: #0b1220;
+    }
+
+    :root.modo-escuro .btn-apagar-projeto {
+        color: #111820;
+    }
+
+    :root.modo-escuro .feedback-btn:hover {
+        color: var(--Preto);
+    }
+
+    /* </MODO ESCURO: AJUSTES> */
