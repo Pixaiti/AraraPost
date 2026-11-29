@@ -6,7 +6,8 @@ const router = express.Router();
 const {
     cadastrarUsuario,
     buscarUsuarioAutenticado,
-    loginUsuario
+    loginUsuario,
+    logoutUsuario
 } = require('../controllers/usuarioController');
 
 const {
@@ -16,7 +17,8 @@ const {
 
 
 router.post('/', cadastrarUsuario);
-router.post('/login', loginUsuario);    
+router.post('/login', loginUsuario);
+router.post('/logout', logoutUsuario);    
 router.get(
     '/me',
     autenticarUsuario,
