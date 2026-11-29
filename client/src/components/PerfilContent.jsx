@@ -6,31 +6,21 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
 import CardProjeto from "./CardProjeto";
-import AlterarFotoModal from "./AlterarFotoModal";
+import { useUsuario } from "../context/UsuarioContext";
 
 const API = "http://localhost:3000/api/projetos";
-const API_USUARIO = "http://localhost:3000/api/usuarios/me";
 const IMG_PERFIL_PADRAO = "/assets/Imagens/perfil.png";
 
 function PerfilContent() {
-    const [usuario, setUsuario] = useState(null);
+    const { usuario, setUsuario } = useUsuario(); // ALTERADO: usuário vem do contexto global
     const [meusProjetos, setMeusProjetos] = useState([]);
     const [projetosCurtidos, setProjetosCurtidos] = useState([]);
-    const [modalFotoAberto, setModalFotoAberto] = useState(false);
 
     const meusRef = useRef(null);
     const curtidosRef = useRef(null);
 
-    // Busca nome/foto do usuário e as duas listas da API
+    // Busca as duas listas de projetos
     useEffect(() => {
-        fetch(API_USUARIO, { credentials: "include" })
-            .then((res) => {
-                if (!res.ok) throw new Error("Usuário não autenticado.");
-                return res.json();
-            })
-            .then((dados) => setUsuario(dados.usuario))
-            .catch((err) => console.error("Erro ao carregar usuário:", err));
-
         fetch(`${API}/meus`, { credentials: "include" })
             .then((res) => {
                 if (!res.ok) throw new Error("Erro ao buscar seus projetos.");
@@ -48,18 +38,13 @@ function PerfilContent() {
             .catch((err) => console.error(err));
     }, []);
 
-    // Depois de salvar, usa a URL devolvida pelo back-end e avisa o Header
-    const handleFotoAtualizada = (novaUrl) => {
-        setUsuario((atual) => (atual ? { ...atual, perfil: novaUrl } : atual));
-        window.dispatchEvent(new CustomEvent("perfil-atualizado", { detail: novaUrl }));
-    };
-
     // Cria os carrosséis depois que os slides estão no DOM
     useEffect(() => {
         const criarOpcoes = (container) => ({
             modules: [Navigation, Pagination, Scrollbar],
             direction: "horizontal",
             slidesPerView: 1,
+            watchOverflow: true,
             breakpoints: {
                 640: { slidesPerView: 2 },
                 1024: { slidesPerView: 3 },
@@ -94,21 +79,58 @@ function PerfilContent() {
         };
     }, [meusProjetos, projetosCurtidos]);
 
+    // Troca a foto: envia ao back (bucket + banco) e atualiza o contexto,
+    // que atualiza banner e header ao mesmo tempo
+    async function handleFotoChange(e) {
+        const arquivo = e.target.files?.[0];
+        if (!arquivo) return;
+
+        const formData = new FormData();
+        formData.append("foto", arquivo);
+
+        try {
+            const resposta = await fetch("http://localhost:3000/api/perfil/foto", {
+                method: "PUT",
+                credentials: "include",
+                body: formData,
+            });
+            const dados = await resposta.json();
+            if (!resposta.ok) throw new Error(dados.erro || "Erro ao enviar a foto.");
+
+            setUsuario((atual) => ({ ...atual, perfil: `${dados.perfil}?v=${Date.now()}` }));
+        } catch (erro) {
+            console.error("Erro ao trocar foto:", erro);
+            alert(erro.message);
+        }
+    }
+
     return (
         <main>
             <section className="waves">
                 <div className="wave0">
                     <div className="wave0-info">
-                        {/* Clicar na foto abre o card para alterá-la; sem foto, usa perfil.png */}
-                        <button
-                            type="button"
-                            className="perfil-avatar-btn"
-                            title="Alterar foto de perfil"
-                            onClick={() => setModalFotoAberto(true)}
-                            disabled={!usuario}
-                        >
-                            <img src={usuario?.perfil || IMG_PERFIL_PADRAO} alt="Foto de perfil" />
-                        </button>
+                        <div className="perfil-foto-wrapper">
+                            <img
+                                src={usuario?.perfil || IMG_PERFIL_PADRAO}
+                                alt=""
+                                style={{
+                                    height: "18vh",
+                                    width: "18vh",
+                                    borderRadius: "50%",
+                                    objectFit: "cover",
+                                    marginTop: "6vh",
+                                    border: "#404040 solid 4px",
+                                    boxSizing: "border-box",
+                                }}
+                            />
+                            <label className="perfil-foto-editar" title="Alterar foto de perfil">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                    <path d="M12 20h9" />
+                                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                                </svg>
+                                <input type="file" accept="image/*" hidden onChange={handleFotoChange} />
+                            </label>
+                        </div>
                         <h1 id="perfil-title">{usuario?.nome || ""}</h1>
                     </div>
                 </div>
@@ -155,14 +177,6 @@ function PerfilContent() {
                     <div className="swiper-button-next"></div>
                 </div>
             </section>
-
-            {modalFotoAberto && (
-                <AlterarFotoModal
-                    fotoAtual={usuario?.perfil || IMG_PERFIL_PADRAO}
-                    onClose={() => setModalFotoAberto(false)}
-                    onSucesso={handleFotoAtualizada}
-                />
-            )}
         </main>
     );
 }

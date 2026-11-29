@@ -12,7 +12,9 @@ import Feedback from './pages/Feedback'
 import Privacidade from './pages/Privacidade'
 import TermosDeUso from './pages/TermosDeUso'
 import NotFoundPage from './pages/NotFoundPage'
- 
+import { UsuarioProvider } from './context/UsuarioContext' // NOVO
+import { useUsuario } from "./context/UsuarioContext";
+
 const router = createBrowserRouter([
   { path: "/", element: <App /> },
   { path: "/explorar", element: <Explorar /> },
@@ -26,9 +28,12 @@ const router = createBrowserRouter([
   { path: "/privacidade", element: <Privacidade /> },
   { path: "*", element: <NotFoundPage /> }
 ]);
- 
+
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    <RouterProvider router={router} />
+    {/* NOVO: o provider envolve o router, para o usuário ficar disponível em todas as páginas */}
+    <UsuarioProvider>
+      <RouterProvider router={router} />
+    </UsuarioProvider>
   </React.StrictMode>
 )

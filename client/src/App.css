@@ -192,6 +192,12 @@
         color: var(--Preto);
     }
 
+    .wave0-info,
+    .perfil-foto-wrapper,
+    .perfil-foto-editar {
+        pointer-events: auto;
+    }
+
     #perfil-title {
         margin-left: 2.5vw;
     }
@@ -1919,3 +1925,35 @@
     }
 
     /* </HEADER: FOTO E LOGOUT> */
+
+    .perfil-foto-wrapper {
+        position: relative;
+        display: inline-block;
+    }
+
+    .perfil-foto-editar {
+        position: absolute;
+        right: 4px;
+        bottom: 4px;
+        width: 4.5vh;
+        height: 4.5vh;
+        border-radius: 50%;
+        border: 2px solid var(--azul);
+        background-color: var(--Preto);
+        color: var(--azul);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: filter 0.2s ease-in-out;
+        z-index: 10001;
+    }
+
+    .perfil-foto-editar:hover {
+        filter: brightness(1.08);
+    }
+
+    .perfil-foto-editar svg {
+        width: 55%;
+        height: 55%;
+    }

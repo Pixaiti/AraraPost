@@ -1,21 +1,17 @@
 import { useState, useEffect, useCallback } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import logo from "../assets/Imagens/AraraPostLogo.png";
-import imgPerfil from "../assets/Imagens/perfil.png";
 import imgDarkMode from "../assets/Imagens/DarkMode.png";
 import AuthModal from "./AuthModal";
-import Logout from "./LogOut";
+
+const IMG_PERFIL_PADRAO = "/assets/Imagens/perfil.png";
 
 function Header() {
     const navigate = useNavigate();
     const [modalAberto, setModalAberto] = useState(null);   // "login" | "cadastro" | null
-    const [logoutAberto, setLogoutAberto] = useState(false);
     const [logado, setLogado] = useState(null);             // null = ainda verificando | true | false
     const [fotoPerfil, setFotoPerfil] = useState(null);     // URL da foto do usuário logado (null = perfil.png)
-    const [modoEscuro, setModoEscuro] = useState(() =>
-        document.documentElement.classList.contains("modo-escuro")
-    );
-    // Texto da barra de pesquisa (se já estamos em /explorar?q=..., começa com o termo pesquisado)
+    const [modoEscuro, setModoEscuro] = useState(false);    // NOVO: estado do modo escuro
     const [pesquisa, setPesquisa] = useState(() =>
         window.location.pathname === "/explorar"
             ? new URLSearchParams(window.location.search).get("q") || ""
@@ -42,7 +38,15 @@ function Header() {
         return () => window.removeEventListener("perfil-atualizado", atualizar);
     }, [carregarUsuario]);
 
-    // Enter na barra de pesquisa: vai para /explorar mostrando os projetos relacionados
+    // NOVO: alterna o tema escuro (ajuste se você já tiver essa lógica em outro lugar)
+    const alternarTema = () => {
+        setModoEscuro((atual) => {
+            document.documentElement.classList.toggle("dark", !atual);
+            return !atual;
+        });
+    };
+
+    // Enter na barra de pesquisa: vai para /explorar com o termo
     const handlePesquisaKeyDown = (e) => {
         if (e.key !== "Enter") return;
 
@@ -52,23 +56,10 @@ function Header() {
         navigate(`/explorar?q=${encodeURIComponent(termo)}`);
     };
 
-    // Login/cadastro concluído: fecha o modal e troca os botões do Header
+    // Login/cadastro concluído: fecha o modal e atualiza o estado do Header
     const handleLogin = () => {
         setModalAberto(null);
         carregarUsuario();
-    };
-
-    // Logout concluído: limpa o estado e volta para o início
-    const handleLogoutSucesso = () => {
-        setLogado(false);
-        setFotoPerfil(null);
-        setLogoutAberto(false);
-        navigate("/");
-    };
-
-    const alternarTema = () => {
-        const escuro = document.documentElement.classList.toggle("modo-escuro");
-        setModoEscuro(escuro);
     };
 
     return (
@@ -88,37 +79,33 @@ function Header() {
                     type="text"
                     placeholder="Pesquisar projeto..."
                     value={pesquisa}
-                    maxLength={100}
                     onChange={(e) => setPesquisa(e.target.value)}
                     onKeyDown={handlePesquisaKeyDown}
                 />
 
                 <ul className="nav2">
-                    {/* Deslogado: Entrar e Cadastrar. Logado: só o botão Sair. */}
-                    {logado === false && (
-                        <>
-                            <li>
-                                <button className="login" id="login" onClick={() => setModalAberto("login")}>
-                                    Entrar
-                                </button>
-                            </li>
-                            <li>
-                                <button className="cadastro" id="cadastro" onClick={() => setModalAberto("cadastro")}>
-                                    Cadastrar
-                                </button>
-                            </li>
-                        </>
-                    )}
-                    {logado === true && (
-                        <li>
-                            <button className="logOut" id="logOut" onClick={() => setLogoutAberto(true)}>
-                                Sair
-                            </button>
-                        </li>
-                    )}
+                    <li>
+                        <button className="login" id="login" onClick={() => setModalAberto("login")}>
+                            Entrar
+                        </button>
+                    </li>
+                    <li>
+                        <button className="cadastro" id="cadastro" onClick={() => setModalAberto("cadastro")}>
+                            Cadastrar
+                        </button>
+                    </li>
                     <li>
                         <Link to="/perfil">
-                            <img className="header-avatar" src={fotoPerfil || imgPerfil} alt="Perfil" />
+                            <img
+                                src={fotoPerfil || IMG_PERFIL_PADRAO}
+                                alt="Perfil"
+                                style={{
+                                    height: '5vh',
+                                    width: '5vh',
+                                    borderRadius: '50%',
+                                    objectFit: 'cover',
+                                }}
+                            />
                         </Link>
                     </li>
                     <li>
@@ -153,20 +140,6 @@ function Header() {
                 onClose={() => setModalAberto(null)}
                 onLogin={handleLogin}
             />
-        )}
-
-        {logoutAberto && (
-            <div
-                className="auth-overlay"
-                onClick={(e) => {
-                    if (e.target === e.currentTarget) setLogoutAberto(false);
-                }}
-            >
-                <Logout
-                    onLogoutSuccess={handleLogoutSucesso}
-                    onCancel={() => setLogoutAberto(false)}
-                />
-            </div>
         )}
         </>
     );
