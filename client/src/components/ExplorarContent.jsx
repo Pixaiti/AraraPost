@@ -7,15 +7,12 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
 import CardProjeto from "./CardProjeto";
-import { API_URL } from "../config/api";
-
-const API = `${API_URL}/api/projetos`;
+import { apiFetch } from "../config/api";
 
 function ExplorarContent() {
-    const [popular, setPopular] = useState([]); // NOVO: vem da API
-    const [recente, setRecente] = useState([]); // NOVO: vem da API
+    const [popular, setPopular] = useState([]);
+    const [recente, setRecente] = useState([]);
 
-    // Pesquisa feita no Header: /explorar?q=texto
     const [searchParams] = useSearchParams();
     const consulta = (searchParams.get("q") || "").trim();
     const [resultados, setResultados] = useState([]);
@@ -24,7 +21,6 @@ function ExplorarContent() {
 
     const swipersRef = useRef({});
 
-    // Pesquisa na API sempre que o texto da URL muda
     useEffect(() => {
         setResultados([]);
         setErroBusca("");
@@ -34,10 +30,10 @@ function ExplorarContent() {
             return;
         }
 
-        let cancelado = false; // ignora respostas antigas se o usuário pesquisar de novo
+        let cancelado = false;
         setBuscando(true);
 
-        fetch(`${API}/busca?q=${encodeURIComponent(consulta)}`, { credentials: "include" })
+        apiFetch(`/api/projetos/busca?q=${encodeURIComponent(consulta)}`)
             .then(async (res) => {
                 if (res.status === 401) throw new Error("Faça login para pesquisar projetos.");
                 if (!res.ok) throw new Error("Não foi possível pesquisar agora.");
@@ -59,10 +55,9 @@ function ExplorarContent() {
         };
     }, [consulta]);
 
-    // ALTERADO: busca as duas listas na API (antes lia Projetos.json)
     useEffect(() => {
         const buscar = (rota, setLista) =>
-            fetch(`${API}/${rota}`, { credentials: "include" })
+            apiFetch(`/api/projetos/${rota}`)
                 .then((res) => {
                     if (!res.ok) throw new Error(`Erro em ${rota}`);
                     return res.json();
@@ -99,7 +94,6 @@ function ExplorarContent() {
         },
     });
 
-    // Recria os carrosséis quando as listas (ou o resultado da pesquisa) mudam
     useEffect(() => {
         const listas = {
             projetosBusca: resultados,
@@ -195,7 +189,7 @@ function ExplorarContent() {
 
             <div id="recado-container">
                 <div className="recado">
-                    <p>Já pensou em publicar seu próprio projeto no AraraPost? <Link to="/criar">Clique aqui</Link> e comece agora uma
+                    <p>Já pensou em publicar seu próprio projeto no AraraPost? <Link to="/criar-projeto">Clique aqui</Link> e comece agora uma
                         nova jornada na plataforma!
                     </p>
                 </div>

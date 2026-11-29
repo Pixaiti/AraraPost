@@ -1,5 +1,5 @@
 import { createContext, useContext, useState, useEffect } from "react";
-import { API_URL } from "../config/api";
+import { apiFetch } from "../config/api";
 
 const UsuarioContext = createContext(null);
 
@@ -7,7 +7,7 @@ export function UsuarioProvider({ children }) {
     const [usuario, setUsuario] = useState(null);
 
     useEffect(() => {
-        fetch(`${API_URL}/api/usuarios/me`, { credentials: "include" })
+        apiFetch("/api/usuarios/me")
             .then((res) => (res.ok ? res.json() : null))
             .then((dados) => setUsuario(dados?.usuario ?? null))
             .catch(() => setUsuario(null));

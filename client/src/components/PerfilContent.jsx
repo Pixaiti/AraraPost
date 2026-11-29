@@ -7,9 +7,8 @@ import "swiper/css/pagination";
 import "swiper/css/scrollbar";
 import CardProjeto from "./CardProjeto";
 import { useUsuario } from "../context/UsuarioContext";
-import { API_URL } from "../config/api";
+import { apiFetch } from "../config/api";
 
-const API = `${API_URL}/api/projetos`;
 const IMG_PERFIL_PADRAO = "/assets/Imagens/perfil.png";
 
 function PerfilContent() {
@@ -20,9 +19,8 @@ function PerfilContent() {
     const meusRef = useRef(null);
     const curtidosRef = useRef(null);
 
-    // Busca as duas listas de projetos
     useEffect(() => {
-        fetch(`${API}/meus`, { credentials: "include" })
+        apiFetch("/api/projetos/meus")
             .then((res) => {
                 if (!res.ok) throw new Error("Erro ao buscar seus projetos.");
                 return res.json();
@@ -30,7 +28,7 @@ function PerfilContent() {
             .then(setMeusProjetos)
             .catch((err) => console.error(err));
 
-        fetch(`${API}/curtidos`, { credentials: "include" })
+        apiFetch("/api/projetos/curtidos")
             .then((res) => {
                 if (!res.ok) throw new Error("Erro ao buscar curtidos.");
                 return res.json();
@@ -39,7 +37,6 @@ function PerfilContent() {
             .catch((err) => console.error(err));
     }, []);
 
-    // Cria os carrosséis depois que os slides estão no DOM
     useEffect(() => {
         const criarOpcoes = (container) => ({
             modules: [Navigation, Pagination, Scrollbar],
@@ -80,8 +77,6 @@ function PerfilContent() {
         };
     }, [meusProjetos, projetosCurtidos]);
 
-    // Troca a foto: envia ao back (bucket + banco) e atualiza o contexto,
-    // que atualiza banner e header ao mesmo tempo
     async function handleFotoChange(e) {
         const arquivo = e.target.files?.[0];
         if (!arquivo) return;
@@ -90,15 +85,16 @@ function PerfilContent() {
         formData.append("foto", arquivo);
 
         try {
-            const resposta = await fetch(`${API_URL}/api/perfil/foto`, {
+            const resposta = await apiFetch("/api/perfil/foto", {
                 method: "PUT",
-                credentials: "include",
                 body: formData,
             });
             const dados = await resposta.json();
             if (!resposta.ok) throw new Error(dados.erro || "Erro ao enviar a foto.");
 
-            setUsuario((atual) => ({ ...atual, perfil: `${dados.perfil}?v=${Date.now()}` }));
+            const novaUrl = `${dados.perfil}?v=${Date.now()}`;
+            setUsuario((atual) => ({ ...atual, perfil: novaUrl }));
+            window.dispatchEvent(new CustomEvent("perfil-atualizado", { detail: novaUrl }));
         } catch (erro) {
             console.error("Erro ao trocar foto:", erro);
             alert(erro.message);
@@ -152,7 +148,6 @@ function PerfilContent() {
             <section className="conteudo-perfil">
                 <h1 className="title">Seus projetos</h1>
                 {meusProjetos.length === 0 ? (
-                    // NOVO: mensagem quando não há projetos
                     <p className="busca-aviso">Sem projetos nesta aba do site</p>
                 ) : (
                     <div id="meusProjetos" className="swiper" ref={meusRef}>
@@ -171,7 +166,6 @@ function PerfilContent() {
 
                 <h1 className="title">Curtidos</h1>
                 {projetosCurtidos.length === 0 ? (
-                    // NOVO: mensagem quando não há curtidos
                     <p className="busca-aviso">Sem projetos nesta aba do site</p>
                 ) : (
                     <div id="projetosCurtidos" className="swiper" ref={curtidosRef}>

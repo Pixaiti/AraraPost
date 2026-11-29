@@ -1,11 +1,9 @@
 import { useState, useEffect, useRef } from "react";
-import { API_URL } from "../config/api";
+import { apiFetch } from "../config/api";
 
-const API_FOTO = `${API_URL}/api/perfil/foto`;
 const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-const TAMANHO_MAXIMO = 5 * 1024 * 1024; // 5 MB (mesmo limite do back-end)
+const TAMANHO_MAXIMO = 5 * 1024 * 1024;
 
-// Card para trocar a foto de perfil: escolhe a imagem, mostra a prévia e envia ao back-end
 function AlterarFotoModal({ fotoAtual, onClose, onSucesso }) {
     const [arquivo, setArquivo] = useState(null);
     const [preview, setPreview] = useState(null);
@@ -13,7 +11,6 @@ function AlterarFotoModal({ fotoAtual, onClose, onSucesso }) {
     const [enviando, setEnviando] = useState(false);
     const inputRef = useRef(null);
 
-    // Libera da memória a pré-visualização anterior
     useEffect(() => {
         return () => {
             if (preview) URL.revokeObjectURL(preview);
@@ -21,7 +18,6 @@ function AlterarFotoModal({ fotoAtual, onClose, onSucesso }) {
     }, [preview]);
 
     const handleOverlayClick = (e) => {
-        // Só fecha se o clique foi no fundo escuro, e não durante o envio
         if (e.target === e.currentTarget && !enviando) {
             onClose();
         }
@@ -29,7 +25,7 @@ function AlterarFotoModal({ fotoAtual, onClose, onSucesso }) {
 
     const handleEscolher = (e) => {
         const file = e.target.files && e.target.files[0];
-        e.target.value = ""; // permite escolher o mesmo arquivo de novo
+        e.target.value = "";
         if (!file) return;
 
         if (!TIPOS_IMAGEM.includes(file.type)) {
@@ -59,10 +55,9 @@ function AlterarFotoModal({ fotoAtual, onClose, onSucesso }) {
             const corpo = new FormData();
             corpo.append("foto", arquivo);
 
-            const resposta = await fetch(API_FOTO, {
+            const resposta = await apiFetch("/api/perfil/foto", {
                 method: "PUT",
-                credentials: "include",
-                body: corpo // sem "Content-Type": o navegador define o multipart
+                body: corpo
             });
 
             const dados = await resposta.json().catch(() => ({}));
@@ -71,7 +66,7 @@ function AlterarFotoModal({ fotoAtual, onClose, onSucesso }) {
                 throw new Error(dados.erro || "Não foi possível atualizar a foto.");
             }
 
-            onSucesso(dados.perfil); // URL criada pelo back-end e salva no banco
+            onSucesso(dados.perfil);
             onClose();
         } catch (erro) {
             setMensagem(erro.message);

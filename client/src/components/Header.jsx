@@ -4,12 +4,12 @@ import logo from "../assets/Imagens/AraraPostLogo.png";
 import imgDarkMode from "../assets/Imagens/DarkMode.png";
 import AuthModal from "./AuthModal";
 import Logout from "./LogOut";
-import { API_URL } from "../config/api";
+import { apiFetch, salvarToken } from "../config/api";
+import { useUsuario } from "../context/UsuarioContext";
 
 const IMG_PERFIL_PADRAO = "/assets/Imagens/perfil.png";
-const CHAVE_TEMA = "tema"; // localStorage: "escuro" | "claro"
+const CHAVE_TEMA = "tema";
 
-// Lê a escolha de tema salva (o localStorage pode estar bloqueado, por isso o try/catch)
 function temaSalvoEscuro() {
     try {
         return localStorage.getItem(CHAVE_TEMA) === "escuro";
@@ -20,39 +20,42 @@ function temaSalvoEscuro() {
 
 function Header() {
     const navigate = useNavigate();
-    const [modalAberto, setModalAberto] = useState(null);   // "login" | "cadastro" | null
-    const [logoutAberto, setLogoutAberto] = useState(false); // card de confirmação de logout
-    const [logado, setLogado] = useState(null);             // null = ainda verificando | true | false
-    const [fotoPerfil, setFotoPerfil] = useState(null);     // URL da foto do usuário logado (null = perfil.png)
-    const [modoEscuro, setModoEscuro] = useState(temaSalvoEscuro); // tema escolhido (lembrado entre visitas)
+    const { setUsuario } = useUsuario();
+    const [modalAberto, setModalAberto] = useState(null);
+    const [logoutAberto, setLogoutAberto] = useState(false);
+    const [logado, setLogado] = useState(null);
+    const [fotoPerfil, setFotoPerfil] = useState(null);
+    const [modoEscuro, setModoEscuro] = useState(temaSalvoEscuro);
     const [pesquisa, setPesquisa] = useState(() =>
         window.location.pathname === "/explorar"
             ? new URLSearchParams(window.location.search).get("q") || ""
             : ""
     );
 
-    // Pergunta ao back-end quem está logado (o cookie "token" vai junto)
     const carregarUsuario = useCallback(() => {
-        return fetch(`${API_URL}/api/usuarios/me`, { credentials: "include" })
+        return apiFetch("/api/usuarios/me")
             .then((res) => (res.ok ? res.json() : null))
             .then((dados) => {
-                setLogado(Boolean(dados?.usuario));
-                setFotoPerfil(dados?.usuario?.perfil || null);
+                const user = dados?.usuario ?? null;
+                setLogado(Boolean(user));
+                setFotoPerfil(user?.perfil || null);
+                setUsuario(user);
+                if (!user) salvarToken(null);
             })
-            .catch(() => setLogado(false));
-    }, []);
+            .catch(() => {
+                setLogado(false);
+                setUsuario(null);
+            });
+    }, [setUsuario]);
 
     useEffect(() => {
         carregarUsuario();
 
-        // A página de perfil avisa quando a foto é trocada
         const atualizar = (e) => setFotoPerfil(e.detail || null);
         window.addEventListener("perfil-atualizado", atualizar);
         return () => window.removeEventListener("perfil-atualizado", atualizar);
     }, [carregarUsuario]);
 
-    // Aplica o tema na página (classe "modo-escuro" no <html>, que o App.css usa em ":root.modo-escuro").
-    // useLayoutEffect roda antes da tela ser pintada, evitando piscar o tema claro.
     useLayoutEffect(() => {
         document.documentElement.classList.toggle("modo-escuro", modoEscuro);
     }, [modoEscuro]);
@@ -62,10 +65,9 @@ function Header() {
         setModoEscuro(novo);
         try {
             localStorage.setItem(CHAVE_TEMA, novo ? "escuro" : "claro");
-        } catch (_) { /* sem localStorage: o tema vale só nesta visita */ }
+        } catch (_) {}
     };
 
-    // Enter na barra de pesquisa: vai para /explorar com o termo
     const handlePesquisaKeyDown = (e) => {
         if (e.key !== "Enter") return;
 
@@ -75,16 +77,15 @@ function Header() {
         navigate(`/explorar?q=${encodeURIComponent(termo)}`);
     };
 
-    // Login/cadastro concluído: fecha o modal e atualiza o estado do Header
     const handleLogin = () => {
         setModalAberto(null);
         carregarUsuario();
     };
 
-    // Logout concluído: limpa o estado do Header e volta para o início
     const handleLogoutSucesso = () => {
         setLogado(false);
         setFotoPerfil(null);
+        setUsuario(null);
         setLogoutAberto(false);
         navigate("/");
     };
@@ -111,7 +112,6 @@ function Header() {
                 />
 
                 <ul className="nav2">
-                    {/* Deslogado: Entrar e Cadastrar. Logado: só o botão Sair. */}
                     {logado === false && (
                         <>
                             <li>

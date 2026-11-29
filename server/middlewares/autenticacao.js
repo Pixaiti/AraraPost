@@ -1,10 +1,19 @@
-
 const jwt = require('jsonwebtoken');
 
-function autenticarUsuario(req, res, next) {
-    const token = req.cookies.token;
+function extrairToken(req) {
+    if (req.cookies?.token) {
+        return req.cookies.token;
+    }
+    const authHeader = req.headers.authorization;
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+        return authHeader.slice(7);
+    }
+    return null;
+}
 
-    // Verifica se existe um token
+function autenticarUsuario(req, res, next) {
+    const token = extrairToken(req);
+
     if (!token) {
         return res.status(401).json({
             erro: 'Usuário não autenticado.'
@@ -12,13 +21,11 @@ function autenticarUsuario(req, res, next) {
     }
 
     try {
-        // Verifica a assinatura e validade do JWT
         const dados = jwt.verify(
             token,
             process.env.JWT_SECRET
         );
 
-        // Disponibiliza os dados para os próximos controllers
         req.usuario = dados;
 
         next();
@@ -30,4 +37,21 @@ function autenticarUsuario(req, res, next) {
     }
 }
 
-module.exports = { autenticarUsuario };
+function autenticarOpcional(req, res, next) {
+    const token = extrairToken(req);
+
+    if (!token) {
+        req.usuario = null;
+        return next();
+    }
+
+    try {
+        req.usuario = jwt.verify(token, process.env.JWT_SECRET);
+    } catch (_) {
+        req.usuario = null;
+    }
+
+    next();
+}
+
+module.exports = { autenticarUsuario, autenticarOpcional };

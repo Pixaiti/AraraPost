@@ -1,10 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import linksImg from "../assets/Imagens/links.png";
-import { API_URL } from "../config/api";
+import { apiFetch } from "../config/api";
 
 const TIPOS_IMAGEM = ["image/jpeg", "image/png", "image/webp", "image/gif"];
-const TAMANHO_MAXIMO = 5 * 1024 * 1024; // 5 MB (mesmo limite do back-end)
+const TAMANHO_MAXIMO = 5 * 1024 * 1024;
 
 function CriarProjetoContent() {
     const navigate = useNavigate();
@@ -16,8 +16,8 @@ function CriarProjetoContent() {
     const [escolhas, setEscolhas] = useState([]);
     const [arquivoCapa, setArquivoCapa] = useState(null);
     const [previewCapa, setPreviewCapa] = useState(null);
-    const [enviando, setEnviando] = useState(false); // NOVO: evita envio duplo
-    const [mensagem, setMensagem] = useState("");    // NOVO: mensagem de erro para o usuário
+    const [enviando, setEnviando] = useState(false);
+    const [mensagem, setMensagem] = useState("");
 
     const opcoesDisponiveis = [
         { value: "pesquisa", text: "Pesquisa" },
@@ -37,14 +37,12 @@ function CriarProjetoContent() {
         { value: "biologia", text: "Biologia" },
     ];
 
-    // Libera da memória a pré-visualização anterior
     useEffect(() => {
         return () => {
             if (previewCapa) URL.revokeObjectURL(previewCapa);
         };
     }, [previewCapa]);
 
-    // Valida e guarda a capa escolhida (pelo botão ou arrastando)
     const selecionarCapa = (file) => {
         if (!file) return;
 
@@ -64,7 +62,7 @@ function CriarProjetoContent() {
 
     const handleCapaChange = (e) => {
         selecionarCapa(e.target.files && e.target.files[0]);
-        e.target.value = ""; // permite escolher o mesmo arquivo de novo
+        e.target.value = "";
     };
 
     const handleCapaDrop = (e) => {
@@ -84,7 +82,6 @@ function CriarProjetoContent() {
         setEscolhas((atuais) => atuais.filter((_, i) => i !== index));
     };
 
-    // ALTERADO: agora envia o projeto para a API (antes só mostrava um alerta)
     const handleSubmit = async (e) => {
         e.preventDefault();
         setMensagem("");
@@ -97,13 +94,11 @@ function CriarProjetoContent() {
             setMensagem("Escolha o tipo e o estágio do projeto.");
             return;
         }
-        // NOVO: pelo menos uma tag
         if (escolhas.length < 1) {
             setMensagem("Escolha pelo menos uma tag.");
             return;
         }
 
-        // ALTERADO: multipart/form-data, para poder enviar a imagem de capa junto com os dados
         const corpo = new FormData();
         corpo.append("tipo", tipo);
         corpo.append("estagio", estagio);
@@ -111,16 +106,13 @@ function CriarProjetoContent() {
         corpo.append("descricao", descricao.trim());
         corpo.append("tags", JSON.stringify(escolhas.map((item) => item.value)));
         corpo.append("links", JSON.stringify([]));
-        // Sem capa escolhida, o back-end usa a imagem padrão (X.webp)
         if (arquivoCapa) corpo.append("capa", arquivoCapa);
 
         setEnviando(true);
 
         try {
-            const resposta = await fetch(`${API_URL}/api/projetos`, {
+            const resposta = await apiFetch("/api/projetos", {
                 method: "POST",
-                credentials: "include",
-                // sem "Content-Type": o navegador define o multipart com o boundary correto
                 body: corpo
             });
 
@@ -168,7 +160,7 @@ function CriarProjetoContent() {
                             {previewCapa ? (
                                 <img src={previewCapa} alt="" />
                             ) : (
-                                <img src="/assets/Imagens/X.webp" alt="" /> // capa padrão quando o usuário não escolhe imagem
+                                <img src="/assets/Imagens/X.webp" alt="" />
                             )}
                             <input
                                 type="file"
@@ -299,7 +291,6 @@ function CriarProjetoContent() {
                     </section>
                 </section>
 
-                {/* NOVO: mensagem de erro exibida ao usuário */}
                 {mensagem && <p style={{ color: "red" }}>{mensagem}</p>}
 
                 <button type="submit" id="publicar-btn" style={{ marginTop: "2vh" }} disabled={enviando}>

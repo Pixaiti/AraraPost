@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { Heart, Eye } from "lucide-react";
-import { API_URL } from "../config/api";
+import { apiFetch } from "../config/api";
 
 function ProjetoContent() {
     const { id } = useParams();
@@ -10,16 +10,14 @@ function ProjetoContent() {
     const [erroApagar, setErroApagar] = useState("");
     const [projeto, setProjeto] = useState(null);
     const [carregando, setCarregando] = useState(true);
-    const [curtido, setCurtido] = useState(false);          // NOVO: se o usuário logado curtiu
-    const [numeroCurtidas, setNumeroCurtidas] = useState(0); // NOVO: contador vindo da API
-    const visualizacaoRegistrada = useRef(false);            // NOVO: evita contar 2x no StrictMode
+    const [curtido, setCurtido] = useState(false);
+    const [numeroCurtidas, setNumeroCurtidas] = useState(0);
+    const visualizacaoRegistrada = useRef(false);
 
-    // ALTERADO: busca o projeto na API (antes lia Projetos.json)
     useEffect(() => {
         setCarregando(true);
-        fetch(`${API_URL}/api/projetos/${id}`, {
-            method: "GET",
-            credentials: "include" // NOVO: envia o cookie "token"
+        apiFetch(`/api/projetos/${id}`, {
+            method: "GET"
         })
             .then((res) => {
                 if (!res.ok) throw new Error("Projeto não encontrado.");
@@ -27,8 +25,8 @@ function ProjetoContent() {
             })
             .then((dados) => {
                 setProjeto(dados);
-                setCurtido(dados.curtidoPeloUsuario);       // NOVO
-                setNumeroCurtidas(dados.numeroCurtidas);    // NOVO
+                setCurtido(dados.curtidoPeloUsuario);
+                setNumeroCurtidas(dados.numeroCurtidas);
                 setCarregando(false);
             })
             .catch((err) => {
@@ -38,23 +36,19 @@ function ProjetoContent() {
             });
     }, [id]);
 
-    // NOVO: registra a visualização uma vez por abertura da página
     useEffect(() => {
         if (!projeto || visualizacaoRegistrada.current) return;
         visualizacaoRegistrada.current = true;
 
-        fetch(`${API_URL}/api/projetos/${id}/visualizar`, {
-            method: "POST",
-            credentials: "include"
+        apiFetch(`/api/projetos/${id}/visualizar`, {
+            method: "POST"
         }).catch((err) => console.error("Erro ao registrar visualização:", err));
     }, [projeto, id]);
 
-    // NOVO: curtir/descurtir; atualiza o contador com o valor que a API devolve
     async function handleCurtir() {
         try {
-            const resposta = await fetch(`${API_URL}/api/projetos/${id}/curtir`, {
-                method: "POST",
-                credentials: "include"
+            const resposta = await apiFetch(`/api/projetos/${id}/curtir`, {
+                method: "POST"
             });
 
             const dados = await resposta.json();
@@ -70,7 +64,6 @@ function ProjetoContent() {
         }
     }
 
-    // Apaga o projeto (o back-end só permite ao dono)
     async function handleApagar() {
         if (!window.confirm("Tem certeza que deseja apagar este projeto? Essa ação não pode ser desfeita.")) {
             return;
@@ -80,9 +73,8 @@ function ProjetoContent() {
         setErroApagar("");
 
         try {
-            const resposta = await fetch(`${API_URL}/api/projetos/${id}`, {
-                method: "DELETE",
-                credentials: "include"
+            const resposta = await apiFetch(`/api/projetos/${id}`, {
+                method: "DELETE"
             });
 
             const dados = await resposta.json().catch(() => ({}));
@@ -133,7 +125,6 @@ function ProjetoContent() {
             <main className="main-projeto">
                 <section id="projeto-info">
                     <div id="capa-projeto">
-                        {/* ALTERADO: indexCapa (antes projeto.capa) */}
                         <img src={projeto.indexCapa || "/assets/Imagens/X.webp"} alt="" />
                     </div>
 
@@ -144,19 +135,16 @@ function ProjetoContent() {
                         </ul>
 
                         <ul className="criador-descricao">
-                            {/* ALTERADO: autor fixo removido; a API ainda não devolve o dono */}
                             <li className="conteudo-lista" id="descricao"><b>Descrição:</b> {projeto.descricao}</li>
                         </ul>
 
                         <span className="tags-estagio">
-                            {/* ALTERADO: tags fixas removidas; a API ainda não devolve tags */}
                             <p id="estagio"><b>#</b> {projeto.estagio}</p>
                         </span>
 
                         <span className="popularidade-atualização">
                             <ul className="popularidade">
                                 <li><Eye className="numero-interacoes" />{projeto.numeroVizualizacoes}</li>
-                                {/* ALTERADO: botão de curtir conectado à API */}
                                 <li>
                                     <button
                                         type="button"
@@ -180,7 +168,6 @@ function ProjetoContent() {
 
                     <div className="div-lista-arquivos">
                         <ul className="lista-arquivos">
-                            {/* ALTERADO: links do projeto vindos da API (antes eram imagens repetidas da capa) */}
                             {projeto.links.map((link) => (
                                 <li key={link.idLink}>
                                     <a href={link.url} target="_blank" rel="noreferrer">{link.titulo || link.url}</a>
@@ -190,7 +177,6 @@ function ProjetoContent() {
                     </div>
                 </section>
 
-                {/* Botão só aparece para o dono do projeto */}
                 {projeto.podeApagar && (
                     <div className="apagar-projeto">
                         <button

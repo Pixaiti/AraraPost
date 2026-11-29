@@ -1,24 +1,24 @@
-
 const pool = require('../config/database');
 const jwt = require('jsonwebtoken');
 const { randomUUID } = require('crypto');
 const bcrypt = require('bcrypt');
 
+const ehProducao = process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER);
+
+const opcoesCookie = {
+    httpOnly: true,
+    secure: ehProducao,
+    sameSite: ehProducao ? 'none' : 'lax',
+    path: '/'
+};
 
 async function cadastrarUsuario(req, res) {
     const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     const { nome, email, gitHub, linkedIn, senha } = req.body;
 
-    // Validação básica
     if (!nome || !email || !senha) {
         return res.status(400).json({
             erro: 'Nome, e-mail e senha são obrigatórios.'
-        });
-    }
-
-    if (!emailValido.test(email.trim())) {
-        return res.status(400).json({
-            erro: 'Digite um endereço de e-mail válido.'
         });
     }
 
@@ -33,13 +33,9 @@ async function cadastrarUsuario(req, res) {
     try {
         await client.query('BEGIN');
 
-        // Gera o identificador único
         const authId = randomUUID();
-
-        // Gera o hash da senha
         const senhaHash = await bcrypt.hash(senha, 12);
 
-        // Cadastra o usuário
         const usuario = await client.query(
             `INSERT INTO usuario
             (authid, nome, email, github, linkedin, senha_hash)
@@ -57,7 +53,6 @@ async function cadastrarUsuario(req, res) {
 
         const idUsuario = usuario.rows[0].idusuario;
 
-        // Inicializa todas as tags com peso zero
         await client.query(
             `INSERT INTO usuario_tag (idusuario, idtag, peso)
              SELECT $1, idtag, 0
@@ -65,7 +60,6 @@ async function cadastrarUsuario(req, res) {
             [idUsuario]
         );
 
-        // Gera o token de autenticação
         const token = jwt.sign(
             {
                 idusuario: usuario.rows[0].idusuario,
@@ -79,19 +73,15 @@ async function cadastrarUsuario(req, res) {
 
         await client.query('COMMIT');
 
-        // Cria o cookie de autenticação
         res.cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            maxAge: 7 * 24 * 60 * 60 * 1000,
-            path: '/'
+            ...opcoesCookie,
+            maxAge: 7 * 24 * 60 * 60 * 1000
         });
 
-        // Retorna os dados do usuário
         return res.status(201).json({
             mensagem: 'Usuário cadastrado e autenticado com sucesso!',
-            usuario: usuario.rows[0]
+            usuario: usuario.rows[0],
+            token
         });
 
     } catch (erro) {
@@ -149,7 +139,6 @@ async function buscarUsuarioAutenticado(req, res) {
     }
 }
 
-
 async function loginUsuario(req, res) {
     const { email, senha } = req.body;
 
@@ -160,7 +149,6 @@ async function loginUsuario(req, res) {
     }
 
     try {
-        // Procura o usuário pelo e-mail
         const resultado = await pool.query(
             `SELECT
                 idusuario,
@@ -181,7 +169,6 @@ async function loginUsuario(req, res) {
 
         const usuario = resultado.rows[0];
 
-        // Compara a senha informada com o hash armazenado
         const senhaCorreta = await bcrypt.compare(
             senha,
             usuario.senha_hash
@@ -193,7 +180,6 @@ async function loginUsuario(req, res) {
             });
         }
 
-        // Gera o JWT
         const token = jwt.sign(
             {
                 idusuario: usuario.idusuario,
@@ -205,13 +191,9 @@ async function loginUsuario(req, res) {
             }
         );
 
-        // Cria o cookie de autenticação
         res.cookie('token', token, {
-            httpOnly: true,
-            secure: process.env.NODE_ENV === 'production',
-            sameSite: 'lax',
-            maxAge: 7 * 24 * 60 * 60 * 1000,
-            path: '/'
+            ...opcoesCookie,
+            maxAge: 7 * 24 * 60 * 60 * 1000
         });
 
         return res.status(200).json({
@@ -221,7 +203,8 @@ async function loginUsuario(req, res) {
                 authid: usuario.authid,
                 nome: usuario.nome,
                 email: usuario.email
-            }
+            },
+            token
         });
 
     } catch (erro) {
@@ -233,14 +216,8 @@ async function loginUsuario(req, res) {
     }
 }
 
-// Encerra a sessão: apaga o cookie "token" (mesmas opções usadas ao criá-lo)
 function logoutUsuario(req, res) {
-    res.clearCookie('token', {
-        httpOnly: true,
-        secure: process.env.NODE_ENV === 'production',
-        sameSite: 'lax',
-        path: '/'
-    });
+    res.clearCookie('token', opcoesCookie);
 
     return res.status(200).json({
         mensagem: 'Logout realizado com sucesso!'

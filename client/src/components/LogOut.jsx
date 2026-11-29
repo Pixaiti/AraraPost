@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { API_URL } from "../config/api";
+import { apiFetch, salvarToken } from "../config/api";
 
 function Logout({ onLogoutSuccess, onCancel }) {
     const [carregando, setCarregando] = useState(false);
@@ -10,9 +10,8 @@ function Logout({ onLogoutSuccess, onCancel }) {
         setMensagem("");
 
         try {
-            const resposta = await fetch(`${API_URL}/api/usuarios/logout`, {
+            const resposta = await apiFetch("/api/usuarios/logout", {
                 method: "POST",
-                credentials: "include",
             });
 
             if (!resposta.ok) {
@@ -20,6 +19,7 @@ function Logout({ onLogoutSuccess, onCancel }) {
                 throw new Error(dados.erro || "Erro ao sair da conta.");
             }
 
+            salvarToken(null);
             setMensagem("Você saiu da sua conta com sucesso.");
             if (onLogoutSuccess) {
                 onLogoutSuccess();

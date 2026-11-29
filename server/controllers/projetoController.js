@@ -1,7 +1,6 @@
 const pool = require('../config/database');
 const { enviarImagem, removerPorChave, removerPorUrl } = require('../services/storage');
 
-// Campos padronizados para o front (aliases em camelCase)
 const CAMPOS_PROJETO = `
     p.idProjeto AS "idProjeto",
     p.tipo,
@@ -30,7 +29,6 @@ const CAMPOS_PROJETO = `
       WHERE pt.idProjeto = p.idProjeto) AS "tags"
 `;
 
-// Projetos visíveis nas listagens públicas
 const FILTRO_VISIVEL = `p.visibilidade = 'publico' AND p.situacaoProjeto = 'ativo'`;
 
 const TIPOS_VALIDOS = [
@@ -42,14 +40,10 @@ const CAPA_PADRAO = '/assets/Imagens/X.webp';
 const MAX_TAGS = 5;
 const MIN_TAGS = 1;
 
-// Peso ganho pelo usuário ao curtir um projeto.
-// Cada tag do projeto dá PESO_TAG_PRINCIPAL; tags relacionadas (valor 5 na matriz) dão PESO_TAG_RELACIONADA,
-// exceto as que já são tags do projeto (essas ficam com PESO_TAG_PRINCIPAL).
 const PESO_TAG_PRINCIPAL = 10;
 const PESO_TAG_RELACIONADA = 5;
 const PESO_MAXIMO = 99.9;
 
-// Matriz de relações entre tags (nomes do formulário)
 const MATRIZ_PESOS = {
     pesquisa:         { pesquisa: 10, ensino: 0, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 0, historia: 0, geografia: 0, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
     ensino:           { pesquisa: 0, ensino: 10, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 0, historia: 0, geografia: 0, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
@@ -68,8 +62,6 @@ const MATRIZ_PESOS = {
     biologia:         { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 0, historia: 0, geografia: 0, matematica: 5, fisica: 5, quimica: 5, biologia: 10 },
 };
 
-// Dado as tags do projeto, devolve o ganho de cada tag para o usuário.
-// Tag do projeto: 10. Tag relacionada (valor 5 na matriz de uma tag do projeto): 5, exceto se já é do projeto.
 function calcularGanhoTags(tagsDoProjeto) {
     const ganhos = new Map();
 
@@ -89,7 +81,6 @@ function calcularGanhoTags(tagsDoProjeto) {
     return ganhos;
 }
 
-// Em multipart/form-data (envio com imagem) listas chegam como texto JSON; em JSON puro chegam como array
 function lerLista(valor) {
     if (Array.isArray(valor)) return valor;
     if (typeof valor !== 'string') return undefined;
@@ -102,11 +93,9 @@ function lerLista(valor) {
     }
 }
 
-// Cria um projeto, vincula o usuário logado como dono, grava tags e links
 async function criarProjeto(req, res) {
     const idUsuario = req.usuario.idusuario;
 
-    // Confirma que o usuário do token ainda existe
     const usuarioExiste = await pool.query(
         'SELECT 1 FROM usuario WHERE idUsuario = $1',
         [idUsuario]
@@ -119,7 +108,6 @@ async function criarProjeto(req, res) {
     const { tipo, estagio, titulo, descricao } = corpo;
     const tags = lerLista(corpo.tags);
     const links = lerLista(corpo.links);
-    // A capa vem como arquivo (campo "capa" do multipart). Nunca aceitamos uma URL escolhida pelo cliente.
     const arquivoCapa = req.file;
 
     if (!titulo || !titulo.trim()) {
@@ -146,7 +134,6 @@ async function criarProjeto(req, res) {
         return res.status(400).json({ erro: `Um projeto pode ter no máximo ${MAX_TAGS} tags.` });
     }
 
-    // Envia a capa ao bucket e cria a URL. Sem arquivo, usa a capa padrão (X.webp).
     let capaEnviada = null;
     if (arquivoCapa) {
         try {
@@ -226,7 +213,6 @@ async function criarProjeto(req, res) {
         if (client) await client.query('ROLLBACK').catch(() => {});
         console.error('Erro ao criar projeto:', erro);
 
-        // não deixa a capa órfã no bucket se o banco falhou
         if (capaEnviada) await removerPorChave(capaEnviada.chave).catch(() => {});
 
         return res.status(500).json({
@@ -238,7 +224,6 @@ async function criarProjeto(req, res) {
     }
 }
 
-// Aba "Seus projetos"
 async function listarMeusProjetos(req, res) {
     const idUsuario = req.usuario.idusuario;
 
@@ -263,7 +248,6 @@ async function listarMeusProjetos(req, res) {
     }
 }
 
-// Aba "Curtidos"
 async function listarProjetosCurtidos(req, res) {
     const idUsuario = req.usuario.idusuario;
 
@@ -290,7 +274,6 @@ async function listarProjetosCurtidos(req, res) {
     }
 }
 
-// Aba "Em Destaque": mais curtidos
 async function listarDestaque(req, res) {
     try {
         const r = await pool.query(
@@ -306,7 +289,6 @@ async function listarDestaque(req, res) {
     }
 }
 
-// Aba "Popular": mais visualizados
 async function listarPopular(req, res) {
     try {
         const r = await pool.query(
@@ -322,7 +304,6 @@ async function listarPopular(req, res) {
     }
 }
 
-// Aba "Recente": mais novos primeiro
 async function listarRecentes(req, res) {
     try {
         const r = await pool.query(
@@ -338,18 +319,14 @@ async function listarRecentes(req, res) {
     }
 }
 
-// Remove acentos e põe em minúsculas, para "Biologia" casar com "biologia", "educação" com "educacao" etc.
 function normalizarTexto(texto) {
     return String(texto).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
 }
 
-// Mesma normalização, mas feita pelo Postgres sobre uma coluna
 function normalizarColuna(coluna) {
     return `translate(lower(${coluna}), 'áàâãäéèêëíìîïóòôõöúùûüçñ', 'aaaaaeeeeiiiiooooouuuucn')`;
 }
 
-// Pesquisa: GET /api/projetos/busca?q=texto
-// Procura cada palavra no título, tags, autor, tipo e descrição; ordena por relevância
 async function buscarProjetos(req, res) {
     const consulta = String(req.query.q ?? '').trim().slice(0, 100);
 
@@ -359,10 +336,8 @@ async function buscarProjetos(req, res) {
         return res.status(200).json([]);
     }
 
-    // Escapa \, % e _ para o texto digitado nunca virar curinga do LIKE
     const padroes = termos.map((t) => `%${t.replace(/[\\%_]/g, '\\$&')}%`);
 
-    // Pontuação de cada palavra: título 3, tag 2, autor 2, tipo 1, descrição 1
     const pontuacao = padroes.map((_, i) => {
         const p = `$${i + 1}`;
         return `
@@ -398,12 +373,21 @@ async function buscarProjetos(req, res) {
     }
 }
 
-// Aba "Recomendados": pontua pelas tags com peso do usuário (usuario_tag)
-// e exclui projetos que o próprio usuário criou
 async function listarRecomendados(req, res) {
-    const idUsuario = req.usuario.idusuario;
+    const idUsuario = req.usuario?.idusuario;
 
     try {
+        if (!idUsuario) {
+            const r = await pool.query(
+                `SELECT ${CAMPOS_PROJETO}
+                 FROM projeto p
+                 WHERE ${FILTRO_VISIVEL}
+                 ORDER BY p.numeroCurtidas DESC, RANDOM()
+                 LIMIT 10`
+            );
+            return res.status(200).json(r.rows);
+        }
+
         const r = await pool.query(
             `SELECT ${CAMPOS_PROJETO},
                     COALESCE((
@@ -428,9 +412,8 @@ async function listarRecomendados(req, res) {
     }
 }
 
-// Detalhe de um projeto, com links e se o usuário logado curtiu
 async function buscarProjeto(req, res) {
-    const idUsuario = req.usuario.idusuario;
+    const idUsuario = req.usuario?.idusuario;
     const idProjeto = parseInt(req.params.id, 10);
 
     if (Number.isNaN(idProjeto)) {
@@ -450,14 +433,25 @@ async function buscarProjeto(req, res) {
         }
 
         const dados = projeto.rows[0];
+        let ehDonoRows = [];
+        let curtidoPeloUsuario = false;
 
-        // Projeto privado só aparece para o dono
-        const ehDono = await pool.query(
-            `SELECT cargoProjeto AS "cargoProjeto" FROM donoProjeto WHERE idUsuario = $1 AND idProjeto = $2`,
-            [idUsuario, idProjeto]
-        );
+        if (idUsuario) {
+            const ehDono = await pool.query(
+                `SELECT cargoProjeto AS "cargoProjeto" FROM donoProjeto WHERE idUsuario = $1 AND idProjeto = $2`,
+                [idUsuario, idProjeto]
+            );
+            ehDonoRows = ehDono.rows;
 
-        if (dados.visibilidade === 'privado' && ehDono.rows.length === 0) {
+            const curtida = await pool.query(
+                `SELECT curtida FROM interacoesUsuario_Projeto
+                 WHERE idUsuario = $1 AND idProjeto = $2`,
+                [idUsuario, idProjeto]
+            );
+            curtidoPeloUsuario = curtida.rows[0]?.curtida ?? false;
+        }
+
+        if (dados.visibilidade === 'privado' && ehDonoRows.length === 0) {
             return res.status(404).json({ erro: 'Projeto não encontrado.' });
         }
 
@@ -468,18 +462,11 @@ async function buscarProjeto(req, res) {
             [idProjeto]
         );
 
-        const curtida = await pool.query(
-            `SELECT curtida FROM interacoesUsuario_Projeto
-             WHERE idUsuario = $1 AND idProjeto = $2`,
-            [idUsuario, idProjeto]
-        );
-
         return res.status(200).json({
             ...dados,
             links: links.rows,
-            curtidoPeloUsuario: curtida.rows[0]?.curtida ?? false,
-            // o front só mostra o botão "Apagar" para o dono (o back-end confere de novo ao apagar)
-            podeApagar: ehDono.rows.some((linha) => linha.cargoProjeto === 'dono')
+            curtidoPeloUsuario,
+            podeApagar: ehDonoRows.some((linha) => linha.cargoProjeto === 'dono')
         });
 
     } catch (erro) {
@@ -491,7 +478,6 @@ async function buscarProjeto(req, res) {
     }
 }
 
-// Apaga o projeto e tudo que depende dele. SOMENTE o dono do projeto pode apagar.
 async function apagarProjeto(req, res) {
     const idUsuario = req.usuario.idusuario;
     const idProjeto = parseInt(req.params.id, 10);
@@ -507,7 +493,6 @@ async function apagarProjeto(req, res) {
         client = await pool.connect();
         await client.query('BEGIN');
 
-        // Trava a linha do projeto enquanto confere o dono e apaga
         const projeto = await client.query(
             `SELECT capa, visibilidade FROM projeto WHERE idProjeto = $1 FOR UPDATE`,
             [idProjeto]
@@ -527,7 +512,6 @@ async function apagarProjeto(req, res) {
         if (dono.rows.length === 0) {
             await client.query('ROLLBACK');
 
-            // projeto privado não revela que existe para quem não é dono
             if (projeto.rows[0].visibilidade === 'privado') {
                 return res.status(404).json({ erro: 'Projeto não encontrado.' });
             }
@@ -536,7 +520,6 @@ async function apagarProjeto(req, res) {
 
         capa = projeto.rows[0].capa;
 
-        // Tabelas que apontam para o projeto, antes do projeto em si
         await client.query('DELETE FROM interacoesMod_Projeto WHERE idProjeto = $1', [idProjeto]);
         await client.query('DELETE FROM interacoesUsuario_Projeto WHERE idProjeto = $1', [idProjeto]);
         await client.query('DELETE FROM links_projetos WHERE idProjeto = $1', [idProjeto]);
@@ -559,14 +542,11 @@ async function apagarProjeto(req, res) {
         if (client) client.release();
     }
 
-    // Só depois de apagar do banco: remove a capa do bucket (se for uma imagem enviada por nós)
     await removerPorUrl(capa);
 
     return res.status(200).json({ mensagem: 'Projeto apagado com sucesso.' });
 }
 
-// Curtir ou descurtir: alterna a curtida, ajusta o contador e o peso das tags do usuário
-// Curtir ou descurtir: alterna a curtida, ajusta o contador e o peso das tags do usuário
 async function curtirProjeto(req, res) {
     const idUsuario = req.usuario.idusuario;
     const idProjeto = parseInt(req.params.id, 10);
@@ -599,7 +579,6 @@ async function curtirProjeto(req, res) {
             [curtidoAgora ? 1 : -1, idProjeto]
         );
 
-        // Alias entre aspas: sem elas o Postgres devolve "nometag" em minúsculo
         const tagsRes = await client.query(
             `SELECT t.nomeTag AS "nomeTag"
              FROM projeto_tag pt
@@ -659,13 +638,16 @@ async function curtirProjeto(req, res) {
     }
 }
 
-// Registra a visualização: conta só a primeira vez que o usuário abre o projeto
 async function registrarVisualizacao(req, res) {
-    const idUsuario = req.usuario.idusuario;
+    const idUsuario = req.usuario?.idusuario;
     const idProjeto = parseInt(req.params.id, 10);
 
     if (Number.isNaN(idProjeto)) {
         return res.status(400).json({ erro: 'ID de projeto inválido.' });
+    }
+
+    if (!idUsuario) {
+        return res.status(200).json({ mensagem: 'Visualização ignorada para visitante.' });
     }
 
     try {

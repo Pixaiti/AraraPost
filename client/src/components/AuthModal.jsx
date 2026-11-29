@@ -2,10 +2,10 @@ import { useState } from "react";
 import imgGithub from "../assets/Imagens/github.png";
 import imgGoogle from "../assets/Imagens/google.png";
 import imgLinkedin from "../assets/Imagens/linkedin.png";
-import { API_URL } from "../config/api";
+import { apiFetch, salvarToken } from "../config/api";
 
-function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a prop onLogin (opcional)
-    const [tipo, setTipo] = useState(tipoInicial); // "login" | "cadastro"
+function AuthModal({ tipoInicial, onClose, onLogin }) {
+    const [tipo, setTipo] = useState(tipoInicial);
 
     const [nome, setNome] = useState("");
     const [email, setEmail] = useState("");
@@ -15,7 +15,6 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
     const [carregando, setCarregando] = useState(false);
 
     const handleOverlayClick = (e) => {
-        // Só fecha se o clique foi no overlay em si, não em algo dentro do modal
         if (e.target === e.currentTarget) {
             onClose();
         }
@@ -35,9 +34,8 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
         setMensagem("");
 
         try {
-            const resposta = await fetch(`${API_URL}/api/usuarios`, {
+            const resposta = await apiFetch("/api/usuarios", {
                 method: "POST",
-                credentials: "include",
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -54,11 +52,12 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
                 throw new Error(dados.erro || "Erro ao cadastrar usuário.");
             }
 
+            if (dados.token) {
+                salvarToken(dados.token);
+            }
+
             setMensagem("Usuário cadastrado com sucesso!");
 
-            console.log("Usuário cadastrado:", dados.usuario);
-
-            // o cadastro já deixa o usuário logado (cookie): avisa o Header
             if (onLogin) {
                 onLogin(dados.usuario);
             }
@@ -72,7 +71,6 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
         }
     }
 
-    // NOVO: envia e-mail e senha para o endpoint de login
     async function handleLogin() {
         if (!email.trim() || !senha) {
             setMensagem("Preencha e-mail e senha.");
@@ -83,9 +81,8 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
         setMensagem("");
 
         try {
-            const resposta = await fetch(`${API_URL}/api/usuarios/login`, {
+            const resposta = await apiFetch("/api/usuarios/login", {
                 method: "POST",
-                credentials: "include", // NOVO: necessário para o navegador aceitar o cookie "token"
                 headers: {
                     "Content-Type": "application/json"
                 },
@@ -101,11 +98,12 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
                 throw new Error(dados.erro || "Erro ao fazer login.");
             }
 
+            if (dados.token) {
+                salvarToken(dados.token);
+            }
+
             setMensagem(dados.mensagem);
 
-            console.log("Usuário logado:", dados.usuario);
-
-            // NOVO: avisa o componente pai que o login deu certo (se ele passar a prop onLogin)
             if (onLogin) {
                 onLogin(dados.usuario);
             }
@@ -180,7 +178,7 @@ function AuthModal({ tipoInicial, onClose, onLogin }) { // ALTERADO: recebe a pr
 
                     <button
                         id={ehLogin ? "entrar" : "cadastrar"}
-                        onClick={ehLogin ? handleLogin : handleCadastro} // ALTERADO: antes era undefined no login
+                        onClick={ehLogin ? handleLogin : handleCadastro}
                         disabled={carregando}
                     >
                         {carregando

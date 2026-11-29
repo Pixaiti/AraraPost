@@ -6,18 +6,15 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
 import CardProjeto from "./CardProjeto";
-import { API_URL } from "../config/api";
-
-const API = `${API_URL}/api/projetos`;
+import { apiFetch } from "../config/api";
 
 function HomeContent() {
-    const [destaque, setDestaque] = useState([]);        // ALTERADO: vem da API
-    const [recomendados, setRecomendados] = useState([]); // ALTERADO: vem da API
+    const [destaque, setDestaque] = useState([]);
+    const [recomendados, setRecomendados] = useState([]);
 
-    // Busca as duas listas na API
     useEffect(() => {
         const buscar = (rota, setLista) =>
-            fetch(`${API}/${rota}`, { credentials: "include" })
+            apiFetch(`/api/projetos/${rota}`)
                 .then((res) => {
                     if (!res.ok) throw new Error(`Erro em ${rota}`);
                     return res.json();
@@ -29,8 +26,6 @@ function HomeContent() {
         buscar("recomendados", setRecomendados);
     }, []);
 
-    // Cria os carrosséis depois que os slides estão no DOM.
-    // As instâncias ficam em variáveis locais do effect, sem refs.
     useEffect(() => {
         const swiperOptions = {
             modules: [Navigation, Pagination, Scrollbar],
@@ -57,7 +52,6 @@ function HomeContent() {
             },
         };
 
-        // Cada carrossel usa seus próprios seletores de paginação e navegação
         const optDestaque = { ...swiperOptions };
         const optRecomendados = {
             ...swiperOptions,
