@@ -12,7 +12,7 @@ const API = "http://localhost:3000/api/projetos";
 const IMG_PERFIL_PADRAO = "/assets/Imagens/perfil.png";
 
 function PerfilContent() {
-    const { usuario, setUsuario } = useUsuario(); // ALTERADO: usuário vem do contexto global
+    const { usuario, setUsuario } = useUsuario();
     const [meusProjetos, setMeusProjetos] = useState([]);
     const [projetosCurtidos, setProjetosCurtidos] = useState([]);
 
@@ -150,32 +150,42 @@ function PerfilContent() {
 
             <section className="conteudo-perfil">
                 <h1 className="title">Seus projetos</h1>
-                <div id="meusProjetos" className="swiper" ref={meusRef}>
-                    <div className="swiper-wrapper">
-                        {meusProjetos.map((projeto) => (
-                            <div className="swiper-slide" key={projeto.idProjeto}>
-                                <CardProjeto projeto={projeto} />
-                            </div>
-                        ))}
+                {meusProjetos.length === 0 ? (
+                    // NOVO: mensagem quando não há projetos
+                    <p className="busca-aviso">Sem projetos nesta aba do site</p>
+                ) : (
+                    <div id="meusProjetos" className="swiper" ref={meusRef}>
+                        <div className="swiper-wrapper">
+                            {meusProjetos.map((projeto) => (
+                                <div className="swiper-slide" key={projeto.idProjeto}>
+                                    <CardProjeto projeto={projeto} />
+                                </div>
+                            ))}
+                        </div>
+                        <div className="swiper-pagination"></div>
+                        <div className="swiper-button-prev"></div>
+                        <div className="swiper-button-next"></div>
                     </div>
-                    <div className="swiper-pagination"></div>
-                    <div className="swiper-button-prev"></div>
-                    <div className="swiper-button-next"></div>
-                </div>
+                )}
 
                 <h1 className="title">Curtidos</h1>
-                <div id="projetosCurtidos" className="swiper" ref={curtidosRef}>
-                    <div className="swiper-wrapper">
-                        {projetosCurtidos.map((projeto) => (
-                            <div className="swiper-slide" key={projeto.idProjeto}>
-                                <CardProjeto projeto={projeto} />
-                            </div>
-                        ))}
+                {projetosCurtidos.length === 0 ? (
+                    // NOVO: mensagem quando não há curtidos
+                    <p className="busca-aviso">Sem projetos nesta aba do site</p>
+                ) : (
+                    <div id="projetosCurtidos" className="swiper" ref={curtidosRef}>
+                        <div className="swiper-wrapper">
+                            {projetosCurtidos.map((projeto) => (
+                                <div className="swiper-slide" key={projeto.idProjeto}>
+                                    <CardProjeto projeto={projeto} />
+                                </div>
+                            ))}
+                        </div>
+                        <div className="swiper-pagination"></div>
+                        <div className="swiper-button-prev"></div>
+                        <div className="swiper-button-next"></div>
                     </div>
-                    <div className="swiper-pagination"></div>
-                    <div className="swiper-button-prev"></div>
-                    <div className="swiper-button-next"></div>
-                </div>
+                )}
             </section>
         </main>
     );

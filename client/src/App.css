@@ -11,7 +11,8 @@
         --verde: #7EFF89;
         --verde50: #7EFF8980;
         --verde25: #7EFF8940;
-        --borda-imagem: rgba(64, 64, 64, 0.6); /* borda das fotos de perfil e capas (mais clara que o Preto) */
+        --borda-imagem: rgba(64, 64, 64, 0.6);
+        /* borda das fotos de perfil e capas (mais clara que o Preto) */
         --superficie: #ffffff;
         --borda-superficie: #e5e7eb;
         --texto-superficie: #111827;
@@ -490,22 +491,24 @@
     .title {
         color: var(--Preto);
         font-size: 3vh;
-        margin-right: 70vw;
+        margin-left: 0;
         margin-bottom: 1vh;
     }
 
-    #recomendadosTitle {
+    #popularTitle {
+        margin-top: 8vh;
         color: var(--Preto);
         font-size: 3vh;
         margin-left: 6vw;
-        margin-bottom: 1vh;
+        margin-bottom: 2vh;
     }
 
-    #destaqueTitle {
+    #recomendadosTitle {
+        margin-top: 8vh;
         color: var(--Preto);
         font-size: 3vh;
-        margin-left: 20vw;
-        margin-bottom: 1vh;
+        margin-left: 6vw;
+        margin-bottom: 2vh;
     }
 
     /* </TITLE> */
@@ -575,6 +578,10 @@
         margin-bottom: 2vh;
         color: var(--Preto);
         font-weight: 600;
+    }
+
+    .conteudo-perfil .busca-aviso {
+        text-align: left;
     }
 
     #popularTitle {
@@ -950,26 +957,59 @@
         width: 100vw;
         height: auto;
         display: flex;
-        justify-content: center;
-        align-items: center;
+        justify-content: flex-start;
+        align-items: flex-start;
         flex-direction: column;
+        padding-left: 6vw;
+        padding-bottom: 10vh;
     }
 
-    #projetosCurtidos .swiper-pagination {
-        display: flex;
-        width: 25vw !important;
-        justify-content: space-around;
-        margin-left: 30vw;
+    .conteudo-perfil .title {
+        margin-top: 8vh;
+        margin-bottom: 2vh;
+        margin-left: 0;
+        color: var(--Preto);
+        font-size: 3vh;
     }
 
-    #meusProjetos .swiper-pagination {
-        display: flex;
-        width: 25vw !important;
-        justify-content: space-around;
-        margin-left: 30vw;
+    .conteudo-perfil .swiper {
+        margin-top: 2vh;
+        margin-bottom: 8vh;
+        width: 85vw;
+    }
+
+    .conteudo-perfil .busca-aviso {
+        margin-top: 2vh;
+        margin-bottom: 8vh;
+        text-align: left;
     }
 
     /* </PERFIL> */
+
+    /* <BUSCA> */
+    #resultadosTitle {
+        margin-top: 2vh;
+        color: var(--Preto);
+        font-size: 3vh;
+        margin-left: 6vw;
+        margin-bottom: 2vh;
+    }
+
+    /* Aviso "Nenhum projeto..." ou "Pesquisando..." */
+    .main-explorar>.busca-aviso {
+        margin-top: 0;
+        margin-left: 6vw;
+        margin-bottom: 12vh;
+        text-align: left;
+    }
+
+    /* Espaço abaixo do carrossel de resultados, quando existir */
+    #projetosBusca {
+        margin-top: 2vh;
+        margin-bottom: 8vh;
+    }
+
+    /* </BUSCA> */
 
     /* <PROJETO ABERTO> */
 
@@ -1956,4 +1996,8 @@
     .perfil-foto-editar svg {
         width: 55%;
         height: 55%;
+    }
+
+    .swiper .swiper-pagination:not(:has(.numeroPagination + .numeroPagination)) {
+        display: none;
     }

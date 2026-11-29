@@ -42,6 +42,53 @@ const CAPA_PADRAO = '/assets/Imagens/X.webp';
 const MAX_TAGS = 5;
 const MIN_TAGS = 1;
 
+// Peso ganho pelo usuário ao curtir um projeto.
+// Cada tag do projeto dá PESO_TAG_PRINCIPAL; tags relacionadas (valor 5 na matriz) dão PESO_TAG_RELACIONADA,
+// exceto as que já são tags do projeto (essas ficam com PESO_TAG_PRINCIPAL).
+const PESO_TAG_PRINCIPAL = 10;
+const PESO_TAG_RELACIONADA = 5;
+const PESO_MAXIMO = 99.9;
+
+// Matriz de relações entre tags (nomes do formulário)
+const MATRIZ_PESOS = {
+    pesquisa:         { pesquisa: 10, ensino: 0, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 0, historia: 0, geografia: 0, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
+    ensino:           { pesquisa: 0, ensino: 10, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 0, historia: 0, geografia: 0, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
+    extensao:         { pesquisa: 0, ensino: 0, extensao: 10, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 0, historia: 0, geografia: 0, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
+    linguaPortuguesa: { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 10, ingles: 5, espanhol: 5, artes: 5, edFisica: 5, sociologia: 0, historia: 0, geografia: 0, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
+    ingles:           { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 5, ingles: 10, espanhol: 5, artes: 5, edFisica: 5, sociologia: 0, historia: 0, geografia: 0, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
+    espanhol:         { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 5, ingles: 5, espanhol: 10, artes: 5, edFisica: 5, sociologia: 0, historia: 0, geografia: 0, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
+    artes:            { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 5, ingles: 5, espanhol: 5, artes: 10, edFisica: 5, sociologia: 0, historia: 0, geografia: 0, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
+    edFisica:         { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 5, ingles: 5, espanhol: 5, artes: 5, edFisica: 10, sociologia: 0, historia: 0, geografia: 0, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
+    sociologia:       { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 10, historia: 5, geografia: 5, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
+    historia:         { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 5, historia: 10, geografia: 5, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
+    geografia:        { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 5, historia: 5, geografia: 10, matematica: 0, fisica: 0, quimica: 0, biologia: 0 },
+    matematica:       { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 0, historia: 0, geografia: 0, matematica: 10, fisica: 5, quimica: 5, biologia: 5 },
+    fisica:           { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 0, historia: 0, geografia: 0, matematica: 5, fisica: 10, quimica: 5, biologia: 5 },
+    quimica:          { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 0, historia: 0, geografia: 0, matematica: 5, fisica: 5, quimica: 10, biologia: 5 },
+    biologia:         { pesquisa: 0, ensino: 0, extensao: 0, linguaPortuguesa: 0, ingles: 0, espanhol: 0, artes: 0, edFisica: 0, sociologia: 0, historia: 0, geografia: 0, matematica: 5, fisica: 5, quimica: 5, biologia: 10 },
+};
+
+// Dado as tags do projeto, devolve o ganho de cada tag para o usuário.
+// Tag do projeto: 10. Tag relacionada (valor 5 na matriz de uma tag do projeto): 5, exceto se já é do projeto.
+function calcularGanhoTags(tagsDoProjeto) {
+    const ganhos = new Map();
+
+    for (const tag of tagsDoProjeto) {
+        ganhos.set(tag, PESO_TAG_PRINCIPAL);
+    }
+
+    for (const tag of tagsDoProjeto) {
+        const linha = MATRIZ_PESOS[tag] || {};
+        for (const [relacionada, valor] of Object.entries(linha)) {
+            if (valor === 5 && !ganhos.has(relacionada)) {
+                ganhos.set(relacionada, PESO_TAG_RELACIONADA);
+            }
+        }
+    }
+
+    return ganhos;
+}
+
 // Em multipart/form-data (envio com imagem) listas chegam como texto JSON; em JSON puro chegam como array
 function lerLista(valor) {
     if (Array.isArray(valor)) return valor;
@@ -518,7 +565,8 @@ async function apagarProjeto(req, res) {
     return res.status(200).json({ mensagem: 'Projeto apagado com sucesso.' });
 }
 
-// Curtir ou descurtir: alterna a curtida e ajusta o contador na mesma transação
+// Curtir ou descurtir: alterna a curtida, ajusta o contador e o peso das tags do usuário
+// Curtir ou descurtir: alterna a curtida, ajusta o contador e o peso das tags do usuário
 async function curtirProjeto(req, res) {
     const idUsuario = req.usuario.idusuario;
     const idProjeto = parseInt(req.params.id, 10);
@@ -551,6 +599,41 @@ async function curtirProjeto(req, res) {
             [curtidoAgora ? 1 : -1, idProjeto]
         );
 
+        // Alias entre aspas: sem elas o Postgres devolve "nometag" em minúsculo
+        const tagsRes = await client.query(
+            `SELECT t.nomeTag AS "nomeTag"
+             FROM projeto_tag pt
+             JOIN tag t ON t.idTag = pt.idTag
+             WHERE pt.idProjeto = $1`,
+            [idProjeto]
+        );
+
+        const ganhos = calcularGanhoTags(tagsRes.rows.map((r) => r.nomeTag));
+
+        for (const [nomeTag, ganho] of ganhos) {
+            if (curtidoAgora) {
+                await client.query(
+                    `INSERT INTO usuario_tag (idUsuario, idTag, peso)
+                     SELECT $1::integer, t.idTag, LEAST($3::numeric, $4::numeric)
+                     FROM tag t
+                     WHERE t.nomeTag = $2::varchar
+                     ON CONFLICT (idUsuario, idTag)
+                     DO UPDATE SET peso = LEAST(usuario_tag.peso + $3::numeric, $4::numeric)`,
+                    [idUsuario, nomeTag, ganho, PESO_MAXIMO]
+                );
+            } else {
+                await client.query(
+                    `UPDATE usuario_tag ut
+                     SET peso = GREATEST(ut.peso - $3::numeric, 0)
+                     FROM tag t
+                     WHERE t.nomeTag = $2::varchar
+                       AND ut.idTag = t.idTag
+                       AND ut.idUsuario = $1::integer`,
+                    [idUsuario, nomeTag, ganho]
+                );
+            }
+        }
+
         await client.query('COMMIT');
 
         return res.status(200).json({
@@ -559,7 +642,7 @@ async function curtirProjeto(req, res) {
         });
 
     } catch (erro) {
-        await client.query('ROLLBACK');
+        await client.query('ROLLBACK').catch(() => {});
 
         console.error('Erro ao curtir projeto:', erro);
 

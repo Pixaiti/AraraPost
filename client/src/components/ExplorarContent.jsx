@@ -141,7 +141,7 @@ function ExplorarContent() {
                 <>
                     <h1 id="resultadosTitle">Resultados para “{consulta}”</h1>
 
-                    {buscando && <p className="busca-aviso">Pesquisando...</p>}
+                    {buscando && <p className="busca-aviso">Nenhum projeto encontrado para essa pesquisa.</p>}
                     {!buscando && erroBusca && <p className="busca-aviso">{erroBusca}</p>}
                     {!buscando && !erroBusca && resultados.length === 0 && (
                         <p className="busca-aviso">Nenhum projeto encontrado para essa pesquisa.</p>
