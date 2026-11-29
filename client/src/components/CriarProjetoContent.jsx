@@ -61,19 +61,22 @@ function CriarProjetoContent() {
             setMensagem("Preencha título e descrição.");
             return;
         }
-
         if (!tipo || !estagio) {
             setMensagem("Escolha o tipo e o estágio do projeto.");
             return;
         }
+        // NOVO: pelo menos uma tag
+        if (escolhas.length < 1) {
+            setMensagem("Escolha pelo menos uma tag.");
+            return;
+        }
 
-        // NOVO: monta o corpo no formato que o backend espera
-        // A capa só é enviada se o usuário não escolheu arquivo (preview local não vai ao banco)
         const corpo = {
             tipo,
             estagio,
             titulo: titulo.trim(),
             descricao: descricao.trim(),
+            tags: escolhas.map((item) => item.value), // NOVO: envia as tags
             links: [],
         };
 
@@ -82,10 +85,8 @@ function CriarProjetoContent() {
         try {
             const resposta = await fetch("http://localhost:3000/api/projetos", {
                 method: "POST",
-                credentials: "include", // NOVO: envia o cookie "token"
-                headers: {
-                    "Content-Type": "application/json"
-                },
+                credentials: "include",
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(corpo)
             });
 
@@ -95,13 +96,10 @@ function CriarProjetoContent() {
                 throw new Error(dados.erro || "Erro ao publicar o projeto.");
             }
 
-            // NOVO: volta para a página de perfil, onde o projeto aparece em "Seus projetos"
             navigate("/perfil");
-
         } catch (erro) {
             setMensagem(erro.message);
             console.error("Erro ao criar projeto:", erro);
-
         } finally {
             setEnviando(false);
         }
@@ -132,7 +130,7 @@ function CriarProjetoContent() {
                             {previewCapa ? (
                                 <img src={previewCapa} alt="" />
                             ) : (
-                                <img src="/Imagens/X.webp" alt="" /> // ALTERADO: caminho público correto (pasta public/Imagens)
+                                <img src="/assets/Imagens/X.webp" alt="" /> // ALTERADO: caminho público correto (pasta public/Imagens)
                             )}
                             <input
                                 type="file"

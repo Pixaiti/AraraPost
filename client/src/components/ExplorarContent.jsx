@@ -6,25 +6,32 @@ import "swiper/css";
 import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
-import { Heart, Eye } from "lucide-react";
- 
+import CardProjeto from "./CardProjeto";
+
+const API = "http://localhost:3000/api/projetos";
+
 function ExplorarContent() {
-    const [projetos, setProjetos] = useState([]);
- 
+    const [popular, setPopular] = useState([]); // NOVO: vem da API
+    const [recente, setRecente] = useState([]); // NOVO: vem da API
+
     const swiperPopularRef = useRef(null);
     const swiperRecenteRef = useRef(null);
- 
+
+    // ALTERADO: busca as duas listas na API (antes lia Projetos.json)
     useEffect(() => {
-        fetch("/Projetos.json")
-            .then((res) => res.json())
-            .then((data) => setProjetos(data))
-            .catch((err) => console.error("Erro ao carregar projetos.json:", err));
+        const buscar = (rota, setLista) =>
+            fetch(`${API}/${rota}`, { credentials: "include" })
+                .then((res) => {
+                    if (!res.ok) throw new Error(`Erro em ${rota}`);
+                    return res.json();
+                })
+                .then(setLista)
+                .catch((err) => console.error(err));
+
+        buscar("popular", setPopular);
+        buscar("recentes", setRecente);
     }, []);
- 
-    const listaProjetosPopular = projetos.slice(0, 10);
-    // Recomendados = todos os projetos carregados
-    const listaProjetosRecente = projetos;
- 
+
     const createSwiperOptions = (containerId) => ({
         modules: [Navigation, Pagination, Scrollbar],
         direction: "horizontal",
@@ -49,30 +56,17 @@ function ExplorarContent() {
             el: `#${containerId} .swiper-scrollbar`,
         },
     });
- 
-    // Inicializa os carrosséis só depois que os slides já existem no DOM
-    // (ou seja, depois que "projetos" foi preenchido pelo fetch)
+
+    // Recria os carrosséis quando as listas chegam da API
     useEffect(() => {
-        if (projetos.length === 0) return;
- 
-        // Destrói instâncias antigas antes de recriar, evitando duplicidade
-        // caso o componente re-renderize (ex: Strict Mode, dados atualizados)
-        if (swiperPopularRef.current) {
-            swiperPopularRef.current.destroy(true, true);
-        }
-        if (swiperRecenteRef.current) {
-            swiperRecenteRef.current.destroy(true, true);
-        }
- 
-        swiperPopularRef.current = new Swiper(
-            "#projetosPopular",
-            createSwiperOptions("projetosPopular")
-        );
-        swiperRecenteRef.current = new Swiper(
-            "#projetosRecentes",
-            createSwiperOptions("projetosRecentes")
-        );
- 
+        if (popular.length === 0 && recente.length === 0) return;
+
+        if (swiperPopularRef.current) swiperPopularRef.current.destroy(true, true);
+        if (swiperRecenteRef.current) swiperRecenteRef.current.destroy(true, true);
+
+        swiperPopularRef.current = new Swiper("#projetosPopular", createSwiperOptions("projetosPopular"));
+        swiperRecenteRef.current = new Swiper("#projetosRecentes", createSwiperOptions("projetosRecentes"));
+
         return () => {
             if (swiperPopularRef.current) {
                 swiperPopularRef.current.destroy(true, true);
@@ -83,8 +77,8 @@ function ExplorarContent() {
                 swiperRecenteRef.current = null;
             }
         };
-    }, [projetos]);
- 
+    }, [popular, recente]);
+
     return (
         <>
         <main className="main-explorar">
@@ -103,70 +97,45 @@ function ExplorarContent() {
                     <path d="M0,0 L800,0 L800,80 Q600,30 400,60 Q200,90 0,40 Z" />
                 </svg>
             </section>
-            
+
             <h1 id="popularTitle">Popular</h1>
             <div id="projetosPopular" className="swiper">
                 <div className="swiper-wrapper" id="projetos-popular">
-                    {listaProjetosPopular.map((projeto) => (
-                        <div className="swiper-slide" data-project-id={projeto.idProjeto} key={projeto.idProjeto}>
-                            <div className="views-curtidas">
-                                <Link to={`/vizualizarProjeto/${projeto.idProjeto}`}>
-                                    <img src={projeto.indexCapa} alt="" />
-                                    <div className="info-overlay">
-                                        <div className="view-item">
-                                            <span><Eye className="numero-interacoes"/>{projeto.numeroVizualizacoes}</span>
-                                        </div>
-                                        <div className="like-item">
-                                            <span><Heart className="numero-interacoes"/>{projeto.numeroCurtidas}</span>
-                                        </div>
-                                    </div>
-                                </Link>
-                            </div>
+                    {popular.map((projeto) => (
+                        <div className="swiper-slide" key={projeto.idProjeto}>
+                            <CardProjeto projeto={projeto} />
                         </div>
                     ))}
                 </div>
                 <div className="swiper-pagination"></div>
- 
                 <div className="swiper-button-prev"></div>
                 <div className="swiper-button-next"></div>
             </div>
- 
+
             <h1 id="recomendadosTitle">Recente</h1>
             <div id="projetosRecentes" className="swiper">
                 <div className="swiper-wrapper" id="projetos-recentes">
-                    {listaProjetosRecente.map((projeto) => (
-                        <div className="swiper-slide" data-project-id={projeto.idProjeto} key={projeto.idProjeto}>
-                            <div className="views-curtidas">
-                                <Link to={`/vizualizarProjeto/${projeto.idProjeto}`}>
-                                    <img src={projeto.indexCapa} alt="" />
-                                    <div className="info-overlay">
-                                        <div className="view-item">
-                                            <span><Eye className="numero-interacoes"/>{projeto.numeroVizualizacoes}</span>
-                                        </div>
-                                        <div className="like-item">
-                                            <span><Heart className="numero-interacoes"/>{projeto.numeroCurtidas}</span>
-                                        </div>
-                                    </div>
-                                </Link>
-                            </div>
+                    {recente.map((projeto) => (
+                        <div className="swiper-slide" key={projeto.idProjeto}>
+                            <CardProjeto projeto={projeto} />
                         </div>
                     ))}
                 </div>
                 <div className="swiper-pagination"></div>
- 
                 <div className="swiper-button-prev"></div>
                 <div className="swiper-button-next"></div>
             </div>
+
             <div id="recado-container">
                 <div className="recado">
-                <p>Já pensou em publicar seu próprio projeto no AraraPost? <Link to="/criar">Clique aqui</Link> e comece agora uma
-                    nova jornada na plataforma!
-                </p>
-            </div>
+                    <p>Já pensou em publicar seu próprio projeto no AraraPost? <Link to="/criar">Clique aqui</Link> e comece agora uma
+                        nova jornada na plataforma!
+                    </p>
+                </div>
             </div>
         </main>
         </>
     );
 }
- 
+
 export default ExplorarContent;

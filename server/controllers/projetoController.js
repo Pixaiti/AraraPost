@@ -1,6 +1,6 @@
 const pool = require('../config/database');
 
-// Campos padronizados para o front (com aliases em camelCase para bater com o PerfilContent.jsx)
+// Campos padronizados para o front (aliases em camelCase)
 const CAMPOS_PROJETO = `
     p.idProjeto AS "idProjeto",
     p.tipo,
@@ -12,24 +12,40 @@ const CAMPOS_PROJETO = `
     p.situacaoProjeto AS "situacaoProjeto",
     p.titulo,
     p.descricao,
-    p.capa AS "indexCapa"
+    p.capa AS "indexCapa",
+    (SELECT u.nome
+       FROM donoProjeto d
+       JOIN usuario u ON u.idUsuario = d.idUsuario
+      WHERE d.idProjeto = p.idProjeto
+      LIMIT 1) AS "autor",
+    (SELECT u.perfil
+       FROM donoProjeto d
+       JOIN usuario u ON u.idUsuario = d.idUsuario
+      WHERE d.idProjeto = p.idProjeto
+      LIMIT 1) AS "autorPerfil",
+    (SELECT COALESCE(array_agg(t.nomeTag ORDER BY t.nomeTag), '{}')
+       FROM projeto_tag pt
+       JOIN tag t ON t.idTag = pt.idTag
+      WHERE pt.idProjeto = p.idProjeto) AS "tags"
 `;
 
-// Cria um projeto, vincula o usuário logado como dono e salva os links (se houver)
-const CAPA_PADRAO = 'public/assets/Imagens/X.webp'; // NOVO: caminho público usado quando o usuário não envia capa
+// Projetos visíveis nas listagens públicas
+const FILTRO_VISIVEL = `p.visibilidade = 'publico' AND p.situacaoProjeto = 'ativo'`;
 
-// Valores aceitos pelo front (CriarProjetoContent.jsx)
 const TIPOS_VALIDOS = [
     'pessoal', 'corporativo', 'institucional', 'social',
     'academico', 'cultural', 'governamental'
 ];
 const ESTAGIOS_VALIDOS = ['Semente', 'Broto', 'Arvore'];
+const CAPA_PADRAO = '/assets/Imagens/X.webp';
+const MAX_TAGS = 5;
+const MIN_TAGS = 1;
 
-// Cria um projeto, vincula o usuário logado como dono e salva os links (se houver)
+// Cria um projeto, vincula o usuário logado como dono, grava tags e links
 async function criarProjeto(req, res) {
     const idUsuario = req.usuario.idusuario;
 
-    // NOVO: confirma que o usuário do token ainda existe no banco
+    // Confirma que o usuário do token ainda existe
     const usuarioExiste = await pool.query(
         'SELECT 1 FROM usuario WHERE idUsuario = $1',
         [idUsuario]
@@ -38,9 +54,8 @@ async function criarProjeto(req, res) {
         return res.status(401).json({ erro: 'Sessão inválida. Faça login novamente.' });
     }
 
-    const { tipo, estagio, titulo, descricao, capa, links } = req.body;
+    const { tipo, estagio, titulo, descricao, capa, links, tags } = req.body;
 
-    // NOVO: validações com mensagem específica para cada campo
     if (!titulo || !titulo.trim()) {
         return res.status(400).json({ erro: 'O título é obrigatório.' });
     }
@@ -54,15 +69,24 @@ async function criarProjeto(req, res) {
         return res.status(400).json({ erro: 'Estágio do projeto inválido.' });
     }
 
+    if (!Array.isArray(tags)) {
+        return res.status(400).json({ erro: 'Escolha pelo menos uma tag.' });
+    }
+    const tagsUnicas = [...new Set(tags.map((t) => String(t).trim()).filter(Boolean))];
+    if (tagsUnicas.length < MIN_TAGS) {
+        return res.status(400).json({ erro: 'Escolha pelo menos uma tag.' });
+    }
+    if (tagsUnicas.length > MAX_TAGS) {
+        return res.status(400).json({ erro: `Um projeto pode ter no máximo ${MAX_TAGS} tags.` });
+    }
+
     const client = await pool.connect();
 
     try {
         await client.query('BEGIN');
 
-        // ALTERADO: visibilidade e situação usam o padrão do banco (publico / ativo)
         const projeto = await client.query(
-            `INSERT INTO projeto
-                (tipo, estagio, titulo, descricao, capa)
+            `INSERT INTO projeto (tipo, estagio, titulo, descricao, capa)
              VALUES ($1, $2, $3, $4, $5)
              RETURNING idprojeto`,
             [
@@ -70,7 +94,7 @@ async function criarProjeto(req, res) {
                 estagio,
                 titulo.trim(),
                 descricao.trim(),
-                capa && capa.trim() ? capa.trim() : CAPA_PADRAO // NOVO: capa padrão quando não enviada
+                capa && capa.trim() ? capa.trim() : CAPA_PADRAO
             ]
         );
 
@@ -82,7 +106,21 @@ async function criarProjeto(req, res) {
             [idUsuario, idProjeto]
         );
 
-        // Salva os links, ignorando os que não têm URL
+        for (const nomeTag of tagsUnicas) {
+            const tag = await client.query(
+                `INSERT INTO tag (nomeTag) VALUES ($1)
+                 ON CONFLICT (nomeTag) DO UPDATE SET nomeTag = EXCLUDED.nomeTag
+                 RETURNING idtag`,
+                [nomeTag]
+            );
+
+            await client.query(
+                `INSERT INTO projeto_tag (idProjeto, idTag) VALUES ($1, $2)
+                 ON CONFLICT DO NOTHING`,
+                [idProjeto, tag.rows[0].idtag]
+            );
+        }
+
         if (Array.isArray(links)) {
             for (const link of links) {
                 if (!link?.url || !link.url.trim()) continue;
@@ -104,7 +142,6 @@ async function criarProjeto(req, res) {
 
     } catch (erro) {
         await client.query('ROLLBACK');
-
         console.error('Erro ao criar projeto:', erro);
 
         return res.status(500).json({
@@ -116,7 +153,7 @@ async function criarProjeto(req, res) {
     }
 }
 
-// Lista os projetos do usuário logado (aba "Seus projetos")
+// Aba "Seus projetos"
 async function listarMeusProjetos(req, res) {
     const idUsuario = req.usuario.idusuario;
 
@@ -141,7 +178,7 @@ async function listarMeusProjetos(req, res) {
     }
 }
 
-// Lista os projetos curtidos pelo usuário logado (aba "Curtidos")
+// Aba "Curtidos"
 async function listarProjetosCurtidos(req, res) {
     const idUsuario = req.usuario.idusuario;
 
@@ -152,8 +189,7 @@ async function listarProjetosCurtidos(req, res) {
              JOIN interacoesUsuario_Projeto i ON i.idProjeto = p.idProjeto
              WHERE i.idUsuario = $1
                AND i.curtida = TRUE
-               AND p.visibilidade = 'publico'
-               AND p.situacaoProjeto = 'ativo'
+               AND ${FILTRO_VISIVEL}
              ORDER BY p.dataPublicacao DESC`,
             [idUsuario]
         );
@@ -169,7 +205,85 @@ async function listarProjetosCurtidos(req, res) {
     }
 }
 
-// Busca um projeto com seus links e informa se o usuário logado curtiu
+// Aba "Em Destaque": mais curtidos
+async function listarDestaque(req, res) {
+    try {
+        const r = await pool.query(
+            `SELECT ${CAMPOS_PROJETO} FROM projeto p
+             WHERE ${FILTRO_VISIVEL}
+             ORDER BY p.numeroCurtidas DESC, p.dataPublicacao DESC
+             LIMIT 10`
+        );
+        return res.status(200).json(r.rows);
+    } catch (erro) {
+        console.error('Erro em destaque:', erro);
+        return res.status(500).json({ erro: 'Não foi possível listar os destaques.' });
+    }
+}
+
+// Aba "Popular": mais visualizados
+async function listarPopular(req, res) {
+    try {
+        const r = await pool.query(
+            `SELECT ${CAMPOS_PROJETO} FROM projeto p
+             WHERE ${FILTRO_VISIVEL}
+             ORDER BY p.numeroVizualizacoes DESC, p.dataPublicacao DESC
+             LIMIT 10`
+        );
+        return res.status(200).json(r.rows);
+    } catch (erro) {
+        console.error('Erro em popular:', erro);
+        return res.status(500).json({ erro: 'Não foi possível listar os populares.' });
+    }
+}
+
+// Aba "Recente": mais novos primeiro
+async function listarRecentes(req, res) {
+    try {
+        const r = await pool.query(
+            `SELECT ${CAMPOS_PROJETO} FROM projeto p
+             WHERE ${FILTRO_VISIVEL}
+             ORDER BY p.dataPublicacao DESC
+             LIMIT 10`
+        );
+        return res.status(200).json(r.rows);
+    } catch (erro) {
+        console.error('Erro em recentes:', erro);
+        return res.status(500).json({ erro: 'Não foi possível listar os recentes.' });
+    }
+}
+
+// Aba "Recomendados": pontua pelas tags com peso do usuário (usuario_tag)
+// e exclui projetos que o próprio usuário criou
+async function listarRecomendados(req, res) {
+    const idUsuario = req.usuario.idusuario;
+
+    try {
+        const r = await pool.query(
+            `SELECT ${CAMPOS_PROJETO},
+                    COALESCE((
+                        SELECT SUM(ut.peso)
+                        FROM projeto_tag pt
+                        JOIN usuario_tag ut ON ut.idTag = pt.idTag AND ut.idUsuario = $1
+                        WHERE pt.idProjeto = p.idProjeto
+                    ), 0) AS "pontuacao"
+             FROM projeto p
+             WHERE ${FILTRO_VISIVEL}
+               AND p.idProjeto NOT IN (
+                    SELECT idProjeto FROM donoProjeto WHERE idUsuario = $1
+               )
+             ORDER BY "pontuacao" DESC, RANDOM()
+             LIMIT 10`,
+            [idUsuario]
+        );
+        return res.status(200).json(r.rows);
+    } catch (erro) {
+        console.error('Erro em recomendados:', erro);
+        return res.status(500).json({ erro: 'Não foi possível listar os recomendados.' });
+    }
+}
+
+// Detalhe de um projeto, com links e se o usuário logado curtiu
 async function buscarProjeto(req, res) {
     const idUsuario = req.usuario.idusuario;
     const idProjeto = parseInt(req.params.id, 10);
@@ -202,29 +316,10 @@ async function buscarProjeto(req, res) {
             return res.status(404).json({ erro: 'Projeto não encontrado.' });
         }
 
-        // NOVO: nome do dono do projeto
-        const autor = await pool.query(
-            `SELECT u.nome
-             FROM donoProjeto d
-             JOIN usuario u ON u.idUsuario = d.idUsuario
-             WHERE d.idProjeto = $1
-             LIMIT 1`,
-            [idProjeto]
-        );
-
         const links = await pool.query(
             `SELECT idLink AS "idLink", titulo, url
              FROM links_projetos
              WHERE idProjeto = $1`,
-            [idProjeto]
-        );
-
-        // NOVO: tags do projeto (a tabela projeto_tag existe, mesmo sem uso no front ainda)
-        const tags = await pool.query(
-            `SELECT t.nomeTag AS "nomeTag"
-             FROM projeto_tag pt
-             JOIN tag t ON t.idTag = pt.idTag
-             WHERE pt.idProjeto = $1`,
             [idProjeto]
         );
 
@@ -236,8 +331,6 @@ async function buscarProjeto(req, res) {
 
         return res.status(200).json({
             ...dados,
-            autor: autor.rows[0]?.nome || null,        // NOVO
-            tags: tags.rows.map((t) => t.nomeTag),     // NOVO
             links: links.rows,
             curtidoPeloUsuario: curtida.rows[0]?.curtida ?? false
         });
@@ -265,7 +358,6 @@ async function curtirProjeto(req, res) {
     try {
         await client.query('BEGIN');
 
-        // Cria a interação se não existir; se já existir, inverte o valor de curtida
         const interacao = await client.query(
             `INSERT INTO interacoesUsuario_Projeto (idUsuario, idProjeto, curtida)
              VALUES ($1, $2, TRUE)
@@ -277,7 +369,6 @@ async function curtirProjeto(req, res) {
 
         const curtidoAgora = interacao.rows[0].curtida;
 
-        // +1 se acabou de curtir, -1 se acabou de descurtir
         const projeto = await client.query(
             `UPDATE projeto
              SET numeroCurtidas = numeroCurtidas + $1
@@ -298,7 +389,6 @@ async function curtirProjeto(req, res) {
 
         console.error('Erro ao curtir projeto:', erro);
 
-        // 23503 = violação de chave estrangeira (projeto não existe)
         if (erro.code === '23503') {
             return res.status(404).json({ erro: 'Projeto não encontrado.' });
         }
@@ -322,8 +412,6 @@ async function registrarVisualizacao(req, res) {
     }
 
     try {
-        // Só incrementa se a interação foi criada agora ou se ainda não havia visualização.
-        // Se já tinha visualizado, o DO UPDATE não retorna linha e o contador não muda.
         await pool.query(
             `WITH nova AS (
                 INSERT INTO interacoesUsuario_Projeto (idUsuario, idProjeto, vizualizacao)
@@ -359,6 +447,10 @@ module.exports = {
     criarProjeto,
     listarMeusProjetos,
     listarProjetosCurtidos,
+    listarDestaque,
+    listarPopular,
+    listarRecentes,
+    listarRecomendados,
     buscarProjeto,
     curtirProjeto,
     registrarVisualizacao

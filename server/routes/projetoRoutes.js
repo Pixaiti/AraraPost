@@ -5,6 +5,10 @@ const {
     criarProjeto,
     listarMeusProjetos,
     listarProjetosCurtidos,
+    listarDestaque,      // NOVO
+    listarPopular,       // NOVO
+    listarRecentes,      // NOVO
+    listarRecomendados,  // NOVO
     buscarProjeto,
     curtirProjeto,
     registrarVisualizacao
@@ -14,8 +18,11 @@ const {
     autenticarUsuario
 } = require('../middlewares/autenticacao');
 
-// Rotas fixas ("/meus" e "/curtidos") ficam antes de "/:id",
-// senão o Express trataria "meus" como um id.
+// Rotas fixas vêm antes de "/:id" para não serem confundidas com um id
+router.get('/destaque', autenticarUsuario, listarDestaque);
+router.get('/popular', autenticarUsuario, listarPopular);
+router.get('/recentes', autenticarUsuario, listarRecentes);
+router.get('/recomendados', autenticarUsuario, listarRecomendados);
 router.post('/', autenticarUsuario, criarProjeto);
 router.get('/meus', autenticarUsuario, listarMeusProjetos);
 router.get('/curtidos', autenticarUsuario, listarProjetosCurtidos);
