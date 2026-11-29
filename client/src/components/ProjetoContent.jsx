@@ -1,9 +1,12 @@
 import { useState, useEffect, useRef } from "react";
-import { useParams } from "react-router-dom";
+import { useParams, useNavigate } from "react-router-dom";
 import { Heart, Eye } from "lucide-react";
 
 function ProjetoContent() {
     const { id } = useParams();
+    const navigate = useNavigate();
+    const [apagando, setApagando] = useState(false);
+    const [erroApagar, setErroApagar] = useState("");
     const [projeto, setProjeto] = useState(null);
     const [carregando, setCarregando] = useState(true);
     const [curtido, setCurtido] = useState(false);          // NOVO: se o usuário logado curtiu
@@ -63,6 +66,36 @@ function ProjetoContent() {
             setNumeroCurtidas(dados.numeroCurtidas);
         } catch (erro) {
             console.error("Erro ao curtir:", erro);
+        }
+    }
+
+    // Apaga o projeto (o back-end só permite ao dono)
+    async function handleApagar() {
+        if (!window.confirm("Tem certeza que deseja apagar este projeto? Essa ação não pode ser desfeita.")) {
+            return;
+        }
+
+        setApagando(true);
+        setErroApagar("");
+
+        try {
+            const resposta = await fetch(`http://localhost:3000/api/projetos/${id}`, {
+                method: "DELETE",
+                credentials: "include"
+            });
+
+            const dados = await resposta.json().catch(() => ({}));
+
+            if (!resposta.ok) {
+                throw new Error(dados.erro || `Erro ${resposta.status} ao apagar o projeto.`);
+            }
+
+            navigate("/perfil");
+        } catch (erro) {
+            setErroApagar(erro.message);
+            console.error("Erro ao apagar projeto:", erro);
+        } finally {
+            setApagando(false);
         }
     }
 
@@ -155,6 +188,21 @@ function ProjetoContent() {
                         </ul>
                     </div>
                 </section>
+
+                {/* Botão só aparece para o dono do projeto */}
+                {projeto.podeApagar && (
+                    <div className="apagar-projeto">
+                        <button
+                            type="button"
+                            className="btn-apagar-projeto"
+                            onClick={handleApagar}
+                            disabled={apagando}
+                        >
+                            {apagando ? "Apagando..." : "Apagar projeto"}
+                        </button>
+                        {erroApagar && <p className="apagar-projeto-erro">{erroApagar}</p>}
+                    </div>
+                )}
             </main>
         </>
     );

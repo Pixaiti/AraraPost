@@ -10,6 +10,7 @@ const {
     listarRecentes,      // NOVO
     listarRecomendados,  // NOVO
     buscarProjeto,
+    apagarProjeto,
     curtirProjeto,
     registrarVisualizacao
 } = require('../controllers/projetoController');
@@ -29,6 +30,7 @@ router.post('/', autenticarUsuario, receberImagem('capa'), criarProjeto); // cap
 router.get('/meus', autenticarUsuario, listarMeusProjetos);
 router.get('/curtidos', autenticarUsuario, listarProjetosCurtidos);
 router.get('/:id', autenticarUsuario, buscarProjeto);
+router.delete('/:id', autenticarUsuario, apagarProjeto); // só o dono
 router.post('/:id/curtir', autenticarUsuario, curtirProjeto);
 router.post('/:id/visualizar', autenticarUsuario, registrarVisualizacao);
 

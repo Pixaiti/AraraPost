@@ -1,5 +1,5 @@
 const pool = require('../config/database');
-const { enviarImagem, removerPorChave } = require('../services/storage');
+const { enviarImagem, removerPorChave, removerPorUrl } = require('../services/storage');
 
 // Campos padronizados para o front (aliases em camelCase)
 const CAMPOS_PROJETO = `
@@ -346,7 +346,7 @@ async function buscarProjeto(req, res) {
 
         // Projeto privado só aparece para o dono
         const ehDono = await pool.query(
-            `SELECT 1 FROM donoProjeto WHERE idUsuario = $1 AND idProjeto = $2`,
+            `SELECT cargoProjeto AS "cargoProjeto" FROM donoProjeto WHERE idUsuario = $1 AND idProjeto = $2`,
             [idUsuario, idProjeto]
         );
 
@@ -370,7 +370,9 @@ async function buscarProjeto(req, res) {
         return res.status(200).json({
             ...dados,
             links: links.rows,
-            curtidoPeloUsuario: curtida.rows[0]?.curtida ?? false
+            curtidoPeloUsuario: curtida.rows[0]?.curtida ?? false,
+            // o front só mostra o botão "Apagar" para o dono (o back-end confere de novo ao apagar)
+            podeApagar: ehDono.rows.some((linha) => linha.cargoProjeto === 'dono')
         });
 
     } catch (erro) {
@@ -380,6 +382,80 @@ async function buscarProjeto(req, res) {
             erro: 'Não foi possível buscar o projeto.'
         });
     }
+}
+
+// Apaga o projeto e tudo que depende dele. SOMENTE o dono do projeto pode apagar.
+async function apagarProjeto(req, res) {
+    const idUsuario = req.usuario.idusuario;
+    const idProjeto = parseInt(req.params.id, 10);
+
+    if (Number.isNaN(idProjeto)) {
+        return res.status(400).json({ erro: 'ID de projeto inválido.' });
+    }
+
+    let client;
+    let capa = null;
+
+    try {
+        client = await pool.connect();
+        await client.query('BEGIN');
+
+        // Trava a linha do projeto enquanto confere o dono e apaga
+        const projeto = await client.query(
+            `SELECT capa, visibilidade FROM projeto WHERE idProjeto = $1 FOR UPDATE`,
+            [idProjeto]
+        );
+
+        if (projeto.rows.length === 0) {
+            await client.query('ROLLBACK');
+            return res.status(404).json({ erro: 'Projeto não encontrado.' });
+        }
+
+        const dono = await client.query(
+            `SELECT 1 FROM donoProjeto
+             WHERE idUsuario = $1 AND idProjeto = $2 AND cargoProjeto = 'dono'`,
+            [idUsuario, idProjeto]
+        );
+
+        if (dono.rows.length === 0) {
+            await client.query('ROLLBACK');
+
+            // projeto privado não revela que existe para quem não é dono
+            if (projeto.rows[0].visibilidade === 'privado') {
+                return res.status(404).json({ erro: 'Projeto não encontrado.' });
+            }
+            return res.status(403).json({ erro: 'Apenas o dono do projeto pode apagá-lo.' });
+        }
+
+        capa = projeto.rows[0].capa;
+
+        // Tabelas que apontam para o projeto, antes do projeto em si
+        await client.query('DELETE FROM interacoesMod_Projeto WHERE idProjeto = $1', [idProjeto]);
+        await client.query('DELETE FROM interacoesUsuario_Projeto WHERE idProjeto = $1', [idProjeto]);
+        await client.query('DELETE FROM links_projetos WHERE idProjeto = $1', [idProjeto]);
+        await client.query('DELETE FROM arquivos_projetos WHERE idProjeto = $1', [idProjeto]);
+        await client.query('DELETE FROM projeto_tag WHERE idProjeto = $1', [idProjeto]);
+        await client.query('DELETE FROM donoProjeto WHERE idProjeto = $1', [idProjeto]);
+        await client.query('DELETE FROM projeto WHERE idProjeto = $1', [idProjeto]);
+
+        await client.query('COMMIT');
+
+    } catch (erro) {
+        if (client) await client.query('ROLLBACK').catch(() => {});
+        console.error('Erro ao apagar projeto:', erro);
+
+        return res.status(500).json({
+            erro: 'Não foi possível apagar o projeto.'
+        });
+
+    } finally {
+        if (client) client.release();
+    }
+
+    // Só depois de apagar do banco: remove a capa do bucket (se for uma imagem enviada por nós)
+    await removerPorUrl(capa);
+
+    return res.status(200).json({ mensagem: 'Projeto apagado com sucesso.' });
 }
 
 // Curtir ou descurtir: alterna a curtida e ajusta o contador na mesma transação
@@ -490,6 +566,7 @@ module.exports = {
     listarRecentes,
     listarRecomendados,
     buscarProjeto,
+    apagarProjeto,
     curtirProjeto,
     registrarVisualizacao
 };
