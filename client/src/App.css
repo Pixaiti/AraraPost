@@ -1209,7 +1209,7 @@
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        border: 2px dashed var(--Preto50);
+        border: 1px dashed var(--azul);
         border-radius: 10px;
 
         img {
@@ -1257,7 +1257,7 @@
     #input-titulo {
         font-size: 1.3rem;
         border-radius: 10px;
-        border: 1px solid black;
+        border: 1px dashed var(--azul);
         padding-left: 0.5vw;
     }
 
@@ -1265,6 +1265,7 @@
         height: 100%;
         border-radius: 10px;
         font-size: 1rem;
+        border: 1px dashed var(--azul);
     }
 
     #tipo {
@@ -1279,6 +1280,7 @@
         border-radius: 10px;
         margin-top: 2vh;
         padding: 0.5vw;
+        border: 1px dashed var(--azul);
     }
 
     #container-tags {
@@ -1313,6 +1315,7 @@
 
     .select {
         border-radius: 10px;
+        border: 1px dashed var(--azul);
     }
 
     #input-estagio {
@@ -1321,6 +1324,7 @@
         border-radius: 10px;
         font-size: 1rem;
         background-color: transparent;
+        border: 1px dashed var(--azul);
     }
 
     #input-estagio:valid {
