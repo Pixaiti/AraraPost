@@ -56,7 +56,7 @@ function SobreNosContent() {
                                 Desenvolvedor responsável pela interface e identidade visual da plataforma.
                             </p>
                             <div class="membro-links">
-                                <a href="#" target="_blank">GitHub</a>
+                                <a href="https://github.com/RaphaelLombardi" target="_blank">GitHub</a>
                             </div>
                             </article>
                             <article class="membro-card">
@@ -67,7 +67,7 @@ function SobreNosContent() {
                                 Desenvolvedor responsável pela estruturação do software da plataforma.
                             </p>
                             <div class="membro-links">
-                                <a href="#" target="_blank">GitHub</a>
+                                <a href="https://github.com/Pixaiti/" target="_blank">GitHub</a>
                             </div>
                             </article>
                             <article class="membro-card">
@@ -78,7 +78,7 @@ function SobreNosContent() {
                                 Desenvolvedor responsável pelo banco de dados da plataforma.
                             </p>
                             <div class="membro-links">
-                                <a href="#" target="_blank">GitHub</a>
+                                <a href="https://github.com/heymanuzin" target="_blank">GitHub</a>
                             </div>
                             </article>
                         </div>
@@ -87,7 +87,7 @@ function SobreNosContent() {
                 <div id="recado-container">
                     <div className="recado">
                     <p>
-                        Já pensou em publicar seu próprio projeto no AraraPost? <Link to="">Clique aqui</Link> e comece agora uma
+                        Já pensou em publicar seu próprio projeto no AraraPost? <Link to="/criar-projeto">Clique aqui</Link> e comece agora uma
                         nova jornada na plataforma!
                     </p>
                     </div>

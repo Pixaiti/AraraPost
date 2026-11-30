@@ -95,7 +95,10 @@ function Header() {
         <header>
             <div className="header">
                 <ul className="nav1">
-                    <img src={logo} alt="Logo AraraPost" className="logo" />
+                    {/* Clicar na arara leva para a página inicial */}
+                    <Link to="/" aria-label="Ir para a página inicial" style={{ display: "flex", cursor: "pointer" }}>
+                        <img src={logo} alt="Logo AraraPost" className="logo" />
+                    </Link>
                     <li><Link to="/">Início</Link></li>
                     <li><Link to="/explorar">Explorar</Link></li>
                     <li><Link to="/criar-projeto">Criar</Link></li>
