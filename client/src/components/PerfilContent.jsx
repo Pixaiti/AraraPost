@@ -16,6 +16,13 @@ function PerfilContent() {
     const [meusProjetos, setMeusProjetos] = useState([]);
     const [projetosCurtidos, setProjetosCurtidos] = useState([]);
 
+    // [NOVO] estados para editar o nome e controlar a exibição do e-mail
+    const [editandoNome, setEditandoNome] = useState(false);
+    const [nomeEdicao, setNomeEdicao] = useState("");
+    const [salvandoNome, setSalvandoNome] = useState(false);
+    const [emailPublico, setEmailPublico] = useState(false);
+    const [salvandoEmail, setSalvandoEmail] = useState(false);
+
     const meusRef = useRef(null);
     const curtidosRef = useRef(null);
 
@@ -36,6 +43,16 @@ function PerfilContent() {
             .then(setProjetosCurtidos)
             .catch((err) => console.error(err));
     }, []);
+
+    // [NOVO] busca do servidor se o e-mail está liberado para exibição
+    useEffect(() => {
+        if (!usuario?.idusuario) return;
+
+        apiFetch(`/api/perfil/${usuario.idusuario}`)
+            .then((res) => (res.ok ? res.json() : null))
+            .then((dados) => setEmailPublico(Boolean(dados?.emailPublico)))
+            .catch((err) => console.error(err));
+    }, [usuario?.idusuario]);
 
     useEffect(() => {
         const criarOpcoes = (container) => ({
@@ -101,6 +118,57 @@ function PerfilContent() {
         }
     }
 
+    // [NOVO] salva o novo nome (a rota usa o token, então só o dono altera)
+    async function handleSalvarNome() {
+        const novoNome = nomeEdicao.trim();
+        if (!novoNome) {
+            alert("Digite um nome.");
+            return;
+        }
+
+        setSalvandoNome(true);
+
+        try {
+            const resposta = await apiFetch("/api/perfil/nome", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ nome: novoNome }),
+            });
+            const dados = await resposta.json();
+            if (!resposta.ok) throw new Error(dados.erro || "Erro ao alterar o nome.");
+
+            setUsuario((atual) => ({ ...atual, nome: dados.usuario.nome }));
+            setEditandoNome(false);
+        } catch (erro) {
+            console.error("Erro ao alterar nome:", erro);
+            alert(erro.message);
+        } finally {
+            setSalvandoNome(false);
+        }
+    }
+
+    // [NOVO] liga/desliga a exibição do e-mail embaixo do nome
+    async function handleToggleEmail() {
+        setSalvandoEmail(true);
+
+        try {
+            const resposta = await apiFetch("/api/perfil/email-publico", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ mostrar: !emailPublico }),
+            });
+            const dados = await resposta.json();
+            if (!resposta.ok) throw new Error(dados.erro || "Erro ao alterar a exibição do e-mail.");
+
+            setEmailPublico(dados.emailPublico);
+        } catch (erro) {
+            console.error("Erro ao alterar exibição do e-mail:", erro);
+            alert(erro.message);
+        } finally {
+            setSalvandoEmail(false);
+        }
+    }
+
     return (
         <main>
             <section className="waves">
@@ -128,7 +196,54 @@ function PerfilContent() {
                                 <input type="file" accept="image/*" hidden onChange={handleFotoChange} />
                             </label>
                         </div>
-                        <h1 id="perfil-title">{usuario?.nome || ""}</h1>
+
+                        {/* [ALTERADO] nome agora pode ser editado */}
+                        {editandoNome ? (
+                            <div style={{ display: "flex", gap: "8px", alignItems: "center", justifyContent: "center", flexWrap: "wrap" }}>
+                                <input
+                                    type="text"
+                                    value={nomeEdicao}
+                                    maxLength={150}
+                                    autoFocus
+                                    onChange={(e) => setNomeEdicao(e.target.value)}
+                                    style={{ padding: "6px 10px", fontSize: "1.2rem" }}
+                                />
+                                <button type="button" onClick={handleSalvarNome} disabled={salvandoNome}>
+                                    {salvandoNome ? "Salvando..." : "Salvar"}
+                                </button>
+                                <button type="button" onClick={() => setEditandoNome(false)} disabled={salvandoNome}>
+                                    Cancelar
+                                </button>
+                            </div>
+                        ) : (
+                            <h1 id="perfil-title">
+                                {usuario?.nome || ""}
+                                {/* [NOVO] botão de editar nome */}
+                                <button
+                                    type="button"
+                                    title="Editar nome"
+                                    onClick={() => {
+                                        setNomeEdicao(usuario?.nome || "");
+                                        setEditandoNome(true);
+                                    }}
+                                    style={{ marginLeft: "10px", background: "none", border: "none", cursor: "pointer", color: "inherit", fontSize: "0.8em" }}
+                                >
+                                    ✎
+                                </button>
+                            </h1>
+                        )}
+
+                        {/* [NOVO] e-mail embaixo do nome + botão de exibir (só o dono vê este bloco) */}
+                        {usuario && (
+                            <div style={{ textAlign: "center", marginTop: "8px" }}>
+                                {emailPublico && usuario.email && (
+                                    <p style={{ margin: "0 0 8px", color: "inherit" }}>{usuario.email}</p>
+                                )}
+                                <button type="button" onClick={handleToggleEmail} disabled={salvandoEmail}>
+                                    {emailPublico ? "Ocultar e-mail" : "Deixar e-mail à mostra"}
+                                </button>
+                            </div>
+                        )}
                     </div>
                 </div>
 

@@ -1,7 +1,68 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
-import { Heart, Eye } from "lucide-react";
+import { Heart, Eye, Link2 } from "lucide-react";
 import { apiFetch } from "../config/api";
+
+// rótulos legíveis das tags (os valores salvos no banco são as chaves)
+const ROTULOS_TAGS = {
+    pesquisa: "Pesquisa",
+    ensino: "Ensino",
+    extensao: "Extensão",
+    linguaPortuguesa: "Língua Portuguesa",
+    ingles: "Inglês",
+    espanhol: "Espanhol",
+    artes: "Artes",
+    edFisica: "Ed Física",
+    sociologia: "Sociologia",
+    historia: "História",
+    geografia: "Geografia",
+    matematica: "Matemática",
+    fisica: "Física",
+    quimica: "Química",
+    biologia: "Biologia",
+};
+
+// cores das tags, na ordem em que aparecem (inspirado no Figma)
+const CORES_TAGS = ["#f47c7c", "#f3d27a", "#8ee08e", "#a9a9b8", "#7fd0ff", "#c4a7f5"];
+
+// rótulos do tipo e do estágio
+const ROTULOS_TIPOS = {
+    pessoal: "Projeto Pessoal",
+    corporativo: "Projeto Corporativo",
+    institucional: "Projeto Institucional",
+    social: "Projeto Social",
+    academico: "Projeto Acadêmico",
+    cultural: "Projeto Cultural",
+    governamental: "Projeto Governamental",
+};
+const ROTULOS_ESTAGIOS = {
+    Semente: "Semente",
+    Broto: "Broto",
+    Arvore: "Árvore",
+};
+
+const AVATAR_PADRAO = "/assets/Imagens/perfil.png";
+const CAPA_PADRAO = "/assets/Imagens/X.webp";
+
+// estilo base dos chips (tags e estágio)
+const estiloChip = {
+    display: "inline-block",
+    padding: "4px 12px",
+    borderRadius: "8px",
+    fontSize: "0.9rem",
+    color: "#000",
+    maxWidth: "100%",                  // [NOVO] chip não passa da coluna
+    overflowWrap: "anywhere",          // [NOVO] quebra palavra longa dentro do chip
+};
+
+// [NOVO] regras de quebra de texto: hifeniza quando o navegador conhece a palavra
+// e quebra no meio só se não houver ponto de hifenização
+const estiloTexto = {
+    overflowWrap: "anywhere",
+    hyphens: "auto",
+    WebkitHyphens: "auto",
+    minWidth: 0,
+};
 
 function ProjetoContent() {
     const { id } = useParams();
@@ -104,6 +165,11 @@ function ProjetoContent() {
         );
     }
 
+    const tags = projeto.tags || [];
+    const links = projeto.links || [];
+    const rotuloTipo = ROTULOS_TIPOS[projeto.tipo] || projeto.tipo;
+    const rotuloEstagio = ROTULOS_ESTAGIOS[projeto.estagio] || projeto.estagio;
+
     return (
         <>
             <div className="wave0-explorar"></div>
@@ -122,30 +188,95 @@ function ProjetoContent() {
                 </svg>
             </section>
 
-            <main className="main-projeto">
-                <section id="projeto-info">
-                    <div id="capa-projeto">
-                        <img src={projeto.indexCapa || "/assets/Imagens/X.webp"} alt="" />
+            <main
+                className="main-projeto"
+                style={{ maxWidth: "1200px", marginTop: "30vh", marginLeft: "auto", marginRight: "auto", padding: "0 24px 48px" }}
+            >
+                <section
+                    id="projeto-info"
+                    style={{
+                        width: "100%",
+                        display: "grid",
+                        gridTemplateColumns: "minmax(0, 1fr) minmax(0, 1fr)",
+                        gap: "48px",
+                        alignItems: "start",
+                    }}
+                >
+                    <div
+                        id="capa-projeto"
+                        style={{
+                            width: "100%",
+                            height: "auto",
+                            border: "1px solid #d0d0d0",
+                            borderRadius: "16px",
+                            overflow: "hidden",
+                            background: "#fff",
+                            aspectRatio: "4 / 3",
+                        }}
+                    >
+                        <img
+                            src={projeto.indexCapa || CAPA_PADRAO}
+                            alt={projeto.titulo}
+                            style={{ width: "100%", height: "100%", objectFit: "contain", display: "block" }}
+                        />
                     </div>
 
-                    <section className="conteudo-projeto">
-                        <ul className="titulo-tipo">
-                            <li className="conteudo-lista" id="titulo"><h1>{projeto.titulo}</h1></li>
-                            <li className="conteudo-lista" id="tipo"><p><b>#</b> {projeto.tipo}</p></li>
-                        </ul>
+                    {/* [ALTERADO] maxWidth: 480px limita o bloco de texto à largura do wireframe; lang="pt-BR" habilita a hifenização */}
+                    <section
+                        className="conteudo-projeto"
+                        lang="pt-BR"
+                        style={{
+                            width: "100%",
+                            maxWidth: "480px",
+                            height: "auto",
+                            marginLeft: 0,
+                            display: "flex",
+                            flexDirection: "column",
+                            gap: "16px",
+                            minWidth: 0,
+                        }}
+                    >
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", gap: "16px", minWidth: 0 }}>
+                            {/* [ALTERADO] título com quebra e hifenização */}
+                            <h1 style={{ ...estiloTexto, margin: 0, fontSize: "2rem", lineHeight: 1.2, flex: 1 }}>{projeto.titulo}</h1>
+                            {/* [ALTERADO] tipo pode quebrar em vez de estourar a linha */}
+                            <span style={{ ...estiloTexto, fontSize: "0.95rem", paddingTop: "8px", textAlign: "right", maxWidth: "45%" }}># {rotuloTipo}</span>
+                        </div>
 
-                        <ul className="criador-descricao">
-                            <li className="conteudo-lista" id="descricao"><b>Descrição:</b> {projeto.descricao}</li>
-                        </ul>
+                        <div style={{ display: "flex", alignItems: "center", gap: "8px", fontSize: "0.95rem", minWidth: 0 }}>
+                            <img
+                                src={projeto.autorPerfil || AVATAR_PADRAO}
+                                alt=""
+                                style={{ width: "24px", height: "24px", borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
+                            />
+                            <span style={estiloTexto}>Por: {projeto.autor || "Desconhecido"}</span>
+                        </div>
 
-                        <span className="tags-estagio">
-                            <p id="estagio"><b>#</b> {projeto.estagio}</p>
-                        </span>
+                        {/* [ALTERADO] descrição com quebra e hifenização */}
+                        <p style={{ ...estiloTexto, margin: 0, lineHeight: 1.6 }}>
+                            <b>Descrição:</b> {projeto.descricao}
+                        </p>
 
-                        <span className="popularidade-atualização">
-                            <ul className="popularidade">
-                                <li><Eye className="numero-interacoes" />{projeto.numeroVizualizacoes}</li>
-                                <li>
+                        <div style={{ display: "flex", flexWrap: "wrap", gap: "8px", alignItems: "center", minWidth: 0 }}>
+                            {tags.map((nomeTag, index) => (
+                                <span
+                                    key={nomeTag}
+                                    style={{ ...estiloChip, background: CORES_TAGS[index % CORES_TAGS.length] }}
+                                >
+                                    {ROTULOS_TAGS[nomeTag] || nomeTag}
+                                </span>
+                            ))}
+                            <span style={{ ...estiloChip, background: "#8cf58c", marginLeft: "auto" }}>
+                                {rotuloEstagio}
+                            </span>
+                        </div>
+
+                        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", fontSize: "0.9rem", flexWrap: "wrap", gap: "8px" }}>
+                            <ul style={{ display: "flex", gap: "16px", listStyle: "none", margin: 0, padding: 0, alignItems: "center" }}>
+                                <li style={{ display: "flex", alignItems: "center", gap: "4px" }}>
+                                    <Eye className="numero-interacoes" />{projeto.numeroVizualizacoes}
+                                </li>
+                                <li style={{ display: "flex", alignItems: "center", gap: "4px" }}>
                                     <button
                                         type="button"
                                         onClick={handleCurtir}
@@ -160,22 +291,47 @@ function ProjetoContent() {
                                 </li>
                             </ul>
 
-                            <ul className="datas">
-                                <li id="data-criacao"><b>Criado em: </b>{new Date(projeto.dataPublicacao).toLocaleDateString("pt-BR")}</li>
-                            </ul>
-                        </span>
+                            <span id="data-criacao">
+                                <b>Criado em: </b>{new Date(projeto.dataPublicacao).toLocaleDateString("pt-BR")}
+                            </span>
+                        </div>
                     </section>
+                </section>
 
-                    <div className="div-lista-arquivos">
-                        <ul className="lista-arquivos">
-                            {projeto.links.map((link) => (
-                                <li key={link.idLink}>
-                                    <a href={link.url} target="_blank" rel="noreferrer">{link.titulo || link.url}</a>
+                {links.length > 0 && (
+                    <div className="div-lista-arquivos" style={{ marginTop: "40px" }}>
+                        <ul
+                            className="lista-arquivos"
+                            style={{ display: "flex", flexWrap: "wrap", gap: "24px", listStyle: "none", padding: 0, margin: 0 }}
+                        >
+                            {links.map((link) => (
+                                <li key={link.idLink} style={{ width: "120px", textAlign: "center" }}>
+                                    <a
+                                        href={link.url}
+                                        target="_blank"
+                                        rel="noreferrer"
+                                        title={link.url}
+                                        style={{
+                                            display: "flex",
+                                            alignItems: "center",
+                                            justifyContent: "center",
+                                            width: "120px",
+                                            height: "120px",
+                                            borderRadius: "12px",
+                                            background: "#9adfff",
+                                            color: "#333",
+                                        }}
+                                    >
+                                        <Link2 size={44} />
+                                    </a>
+                                    <span style={{ display: "block", marginTop: "8px", fontSize: "0.85rem", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+                                        {link.titulo || link.url}
+                                    </span>
                                 </li>
                             ))}
                         </ul>
                     </div>
-                </section>
+                )}
 
                 {projeto.podeApagar && (
                     <div className="apagar-projeto">

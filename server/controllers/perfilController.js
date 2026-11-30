@@ -6,7 +6,7 @@ async function buscarPerfil(req, res) {
 
     try {
         const usuario = await pool.query(
-            `SELECT idusuario, nome, perfil
+            `SELECT idusuario, nome, perfil, email, emailpublico            -- [ALTERADO] + email, emailpublico
              FROM usuario
              WHERE idusuario = $1`,
             [id]
@@ -18,7 +18,15 @@ async function buscarPerfil(req, res) {
             });
         }
 
-        return res.status(200).json(usuario.rows[0]);
+        const dados = usuario.rows[0];                                  // [NOVO]
+
+        return res.status(200).json({                                   // [ALTERADO]
+            idusuario: dados.idusuario,
+            nome: dados.nome,
+            perfil: dados.perfil,
+            emailPublico: dados.emailpublico,                           // [NOVO] o front usa para o estado do botão
+            email: dados.emailpublico ? dados.email : null              // [NOVO] e-mail só sai se o dono liberou
+        });
 
     } catch (erro) {
         console.error('Erro ao buscar perfil:', erro);
@@ -88,4 +96,79 @@ async function atualizarFoto(req, res) {
     }
 }
 
-module.exports = { buscarPerfil, atualizarFoto };
+// [NOVO] Altera o nome. O id vem do token (req.usuario), nunca da URL,
+// então cada pessoa só altera o próprio nome.
+async function atualizarNome(req, res) {
+    const idUsuario = req.usuario.idusuario;
+    const nome = typeof req.body?.nome === 'string' ? req.body.nome.trim() : '';
+
+    if (!nome) {
+        return res.status(400).json({ erro: 'Digite um nome.' });
+    }
+    if (nome.length > 150) {
+        return res.status(400).json({ erro: 'O nome deve ter no máximo 150 caracteres.' });
+    }
+
+    try {
+        const atualizado = await pool.query(
+            `UPDATE usuario
+             SET nome = $1
+             WHERE idusuario = $2
+             RETURNING idusuario, nome`,
+            [nome, idUsuario]
+        );
+
+        if (atualizado.rows.length === 0) {
+            return res.status(404).json({ erro: 'Usuário não encontrado.' });
+        }
+
+        return res.status(200).json({
+            mensagem: 'Nome atualizado!',
+            usuario: atualizado.rows[0]
+        });
+
+    } catch (erro) {
+        console.error('Erro ao atualizar nome:', erro);
+        return res.status(500).json({ erro: 'Não foi possível atualizar o nome.' });
+    }
+}
+
+// [NOVO] Liga/desliga a exibição do e-mail no perfil. Só o dono (token) altera.
+async function definirEmailPublico(req, res) {
+    const idUsuario = req.usuario.idusuario;
+    const mostrar = req.body?.mostrar;
+
+    if (typeof mostrar !== 'boolean') {
+        return res.status(400).json({ erro: 'Informe se o e-mail deve ser mostrado.' });
+    }
+
+    try {
+        const atualizado = await pool.query(
+            `UPDATE usuario
+             SET emailpublico = $1
+             WHERE idusuario = $2
+             RETURNING emailpublico`,
+            [mostrar, idUsuario]
+        );
+
+        if (atualizado.rows.length === 0) {
+            return res.status(404).json({ erro: 'Usuário não encontrado.' });
+        }
+
+        return res.status(200).json({
+            mensagem: 'Configuração de e-mail atualizada!',
+            emailPublico: atualizado.rows[0].emailpublico
+        });
+
+    } catch (erro) {
+        console.error('Erro ao atualizar exibição do e-mail:', erro);
+        return res.status(500).json({ erro: 'Não foi possível atualizar a exibição do e-mail.' });
+    }
+}
+
+module.exports = {
+    buscarPerfil,
+    atualizarFoto,
+    atualizarNome,          // [NOVO]
+    definirEmailPublico     // [NOVO]
+};

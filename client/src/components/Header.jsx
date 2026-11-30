@@ -10,6 +10,10 @@ import { useUsuario } from "../context/UsuarioContext";
 const IMG_PERFIL_PADRAO = "/assets/Imagens/perfil.png";
 const CHAVE_TEMA = "tema";
 
+// [ALTERADO] width com boxSizing "border-box": o padding do .cadastro fica incluído na medida,
+// em vez de ser somado por fora do minWidth (que deixava o botão maior)
+const LARGURA_BOTAO_CADASTRAR = { boxSizing: "border-box", width: "5rem" };
+
 function temaSalvoEscuro() {
     try {
         return localStorage.getItem(CHAVE_TEMA) === "escuro";
@@ -129,12 +133,26 @@ function Header() {
                             </li>
                         </>
                     )}
+                    {/* Sair ocupa o lugar do Cadastrar (fundo preto, letra azul);
+                        o Entrar vira um espaço invisível à esquerda, como antes */}
                     {logado === true && (
-                        <li>
-                            <button className="logOut" id="logOut" onClick={() => setLogoutAberto(true)}>
-                                Sair
-                            </button>
-                        </li>
+                        <>
+                            <li aria-hidden="true" style={{ visibility: "hidden" }}>
+                                <button className="login" tabIndex={-1} type="button">
+                                    Entrar
+                                </button>
+                            </li>
+                            <li>
+                                <button
+                                    className="cadastro"
+                                    id="logOut"
+                                    onClick={() => setLogoutAberto(true)}
+                                    style={LARGURA_BOTAO_CADASTRAR}
+                                >
+                                    Sair
+                                </button>
+                            </li>
+                        </>
                     )}
                     <li>
                         <Link to="/perfil">

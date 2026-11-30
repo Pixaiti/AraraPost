@@ -1,12 +1,19 @@
 const express = require('express');
 const router = express.Router();
 
-const { buscarPerfil, atualizarFoto } = require('../controllers/perfilController');
+const {
+    buscarPerfil,
+    atualizarFoto,
+    atualizarNome,          // [NOVO]
+    definirEmailPublico     // [NOVO]
+} = require('../controllers/perfilController');
 const { autenticarUsuario } = require('../middlewares/autenticacao');
 const { receberImagem } = require('../middlewares/upload');
 
-// Rota fixa antes de "/:id"
+// Rotas fixas antes de "/:id"
 router.put('/foto', autenticarUsuario, receberImagem('foto'), atualizarFoto);
+router.put('/nome', autenticarUsuario, atualizarNome);                  // [NOVO]
+router.put('/email-publico', autenticarUsuario, definirEmailPublico);   // [NOVO]
 router.get('/:id', buscarPerfil);
 
 module.exports = router;

@@ -1067,7 +1067,8 @@
     .conteudo-projeto {
         margin-left: 5%;
         width: 95%;
-        height: 50vh;
+        min-height: 50vh;
+        height: auto;
         font-size: 1.1rem;
 
         ul {
@@ -1232,16 +1233,21 @@
     }
 
     #publicar-btn {
+        display: block;
         border-style: solid;
         font-size: 1rem;
-        padding: 1vh;
+        padding: 1vh 1.5rem;
         background-color: var(--verde);
         color: var(--Preto);
-        border-color: var(--Preto);
+        border: 1px solid var(--Preto);
         border-radius: 10px;
         cursor: pointer;
-        margin-top: 10vh;
-        margin-left: 45vw;
+        margin: 4vh auto 3vh;
+    }
+
+    #publicar-btn:disabled {
+        opacity: 0.65;
+        cursor: not-allowed;
     }
 
     .input-capa-projeto-text {
@@ -2101,3 +2107,205 @@
     }
 
     /* </MODO ESCURO: AJUSTES> */
+
+
+/* SEÇÃO DE LINKS */
+
+.links-projeto {
+    width: 80%;
+    min-width: 0;
+    align-self: center;
+    margin: 28px auto 0;
+}
+
+.links-projeto-cabecalho {
+    margin-bottom: 14px;
+}
+
+.links-projeto-cabecalho h3 {
+    margin: 0 0 5px;
+    font-size: 1.05rem;
+    color: var(--Preto);
+}
+
+.links-projeto-cabecalho p {
+    margin: 0;
+    font-size: 0.88rem;
+    color: var(--Preto50);
+}
+
+/* LISTA DE LINKS */
+
+.links-projeto-lista {
+    display: grid;
+    gap: 12px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+/* CARTÃO INDIVIDUAL */
+
+.link-projeto-item {
+    padding: 14px 16px;
+    border: 1px solid var(--borda-superficie);
+    border-radius: 12px;
+    background: var(--superficie);
+    box-shadow: 0 2px 8px rgba(29, 70, 95, 0.06);
+}
+
+.link-projeto-item-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-bottom: 12px;
+}
+
+.link-projeto-identificacao {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--Preto);
+}
+
+.link-projeto-numero {
+    display: grid;
+    place-items: center;
+    width: 27px;
+    height: 27px;
+    border-radius: 50%;
+    background: var(--azul25);
+    color: var(--Preto);
+    font-weight: 700;
+    font-size: 0.85rem;
+}
+
+/* CAMPOS */
+
+.link-projeto-campos {
+    display: grid;
+    grid-template-columns: 1fr 1.6fr;
+    gap: 12px;
+}
+
+.link-projeto-campo {
+    min-width: 0;
+}
+
+.link-projeto-campo label {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--Preto75);
+    font-size: 0.84rem;
+    font-weight: 600;
+}
+
+.link-projeto-campo input {
+    box-sizing: border-box;
+    width: 100%;
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--borda-superficie);
+    border-radius: 8px;
+    background: var(--superficie);
+    color: var(--Preto);
+    font: inherit;
+    font-size: 0.9rem;
+    transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.link-projeto-campo input:focus {
+    outline: none;
+    border-color: var(--azul);
+    box-shadow: 0 0 0 3px var(--azul25);
+}
+
+/* BOTÃO REMOVER */
+
+.link-projeto-remover {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 8px;
+    border: none;
+    border-radius: 7px;
+    background: transparent;
+    color: #a13a3a;
+    font: inherit;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.link-projeto-remover span {
+    font-size: 1.3rem;
+    line-height: 1;
+}
+
+.link-projeto-remover:hover {
+    background: #fff0f0;
+}
+
+/* BOTÃO ADICIONAR */
+
+.link-projeto-adicionar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    min-height: 46px;
+    margin-top: 14px;
+    padding: 10px 14px;
+    border: 1px dashed var(--azul);
+    border-radius: 10px;
+    background: var(--superficie);
+    color: var(--Preto);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.link-projeto-adicionar span {
+    font-size: 1.35rem;
+    line-height: 1;
+}
+
+.link-projeto-adicionar:hover {
+    background: var(--azul25);
+    border-color: var(--azul);
+}
+
+/* RESPONSIVIDADE */
+
+@media (max-width: 700px) {
+    #projeto-info {
+        width: 90%;
+        grid-template-columns: 1fr;
+        gap: 24px;
+    }
+
+    #input-capa-projeto {
+        width: 100%;
+    }
+
+    .conteudo-projeto {
+        width: 100%;
+        min-height: 0;
+        margin-left: 0;
+    }
+
+    .links-projeto {
+        width: 90%;
+    }
+
+    .link-projeto-campos {
+        grid-template-columns: 1fr;
+    }
+
+    .link-projeto-item {
+        padding: 12px;
+    }
+}
