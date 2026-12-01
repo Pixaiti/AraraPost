@@ -301,42 +301,7 @@ function PerfilContent() {
                             {perfilExibido?.email && (ehMeuPerfil ? emailPublico : true) && (
                                 <p className="perfil-email">{perfilExibido.email}</p>
                             )}
-                            {ehMeuPerfil && usuario && !editandoNome && (
-                                <div className="perfil-acoes">
-                                    <button
-                                        type="button"
-                                        className="perfil-btn"
-                                        onClick={() => {
-                                            setNomeEdicao(usuario.nome || "");
-                                            setEditandoNome(true);
-                                        }}
-                                    >
-                                        Alterar nome
-                                    </button>
-                                    <label className="perfil-btn" style={{ cursor: "pointer" }}>
-                                        Alterar foto
-                                        <input
-                                            type="file"
-                                            accept="image/*"
-                                            hidden
-                                            onChange={handleFotoChange}
-                                        />
-                                    </label>
-                                    <label className="perfil-switch" title="Define se o seu e-mail aparece para outras pessoas">
-                                        <input
-                                            type="checkbox"
-                                            role="switch"
-                                            checked={emailPublico}
-                                            onChange={handleToggleEmail}
-                                            disabled={salvandoEmail}
-                                        />
-                                        <span className="perfil-switch-trilho" aria-hidden="true"></span>
-                                        <span className="perfil-switch-texto">
-                                            E-mail {emailPublico ? "público" : "privado"}
-                                        </span>
-                                    </label>
-                                </div>
-                            )}
+                            
                         </div>
                     </div>
                 </div>
