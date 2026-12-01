@@ -13,6 +13,8 @@ function AuthModal({ tipoInicial, onClose, onLogin }) {
 
     const [mensagem, setMensagem] = useState("");
     const [carregando, setCarregando] = useState(false);
+    const [precisaConfirmar, setPrecisaConfirmar] = useState(false);
+    const [mensagemOk, setMensagemOk] = useState(false);
 
     const handleOverlayClick = (e) => {
         if (e.target === e.currentTarget) {
@@ -32,6 +34,7 @@ function AuthModal({ tipoInicial, onClose, onLogin }) {
 
         setCarregando(true);
         setMensagem("");
+        setMensagemOk(false);
 
         try {
             const resposta = await apiFetch("/api/usuarios", {
@@ -52,15 +55,10 @@ function AuthModal({ tipoInicial, onClose, onLogin }) {
                 throw new Error(dados.erro || "Erro ao cadastrar usuário.");
             }
 
-            if (dados.token) {
-                salvarToken(dados.token);
-            }
-
-            setMensagem("Usuário cadastrado com sucesso!");
-
-            if (onLogin) {
-                onLogin(dados.usuario);
-            }
+            // A conta só é liberada depois de confirmar o link enviado por e-mail
+            setPrecisaConfirmar(true);
+            setMensagemOk(true);
+            setMensagem(dados.mensagem);
 
         } catch (erro) {
             setMensagem(erro.message);
@@ -95,6 +93,7 @@ function AuthModal({ tipoInicial, onClose, onLogin }) {
             const dados = await resposta.json();
 
             if (!resposta.ok) {
+                setPrecisaConfirmar(dados.codigo === "EMAIL_NAO_VERIFICADO");
                 throw new Error(dados.erro || "Erro ao fazer login.");
             }
 
@@ -112,6 +111,26 @@ function AuthModal({ tipoInicial, onClose, onLogin }) {
             setMensagem(erro.message);
             console.error("Erro:", erro);
 
+        } finally {
+            setCarregando(false);
+        }
+    }
+
+    async function handleReenviar() {
+        setCarregando(true);
+
+        try {
+            const resposta = await apiFetch("/api/usuarios/reenviar-confirmacao", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email: email })
+            });
+            const dados = await resposta.json();
+            setMensagemOk(resposta.ok);
+            setMensagem(dados.mensagem || dados.erro || "Não foi possível reenviar.");
+        } catch (erro) {
+            console.error("Erro:", erro);
+            setMensagem("Não foi possível reenviar.");
         } finally {
             setCarregando(false);
         }
@@ -189,7 +208,17 @@ function AuthModal({ tipoInicial, onClose, onLogin }) {
                         }
                     </button>
 
-                    {mensagem && <p>{mensagem}</p>}
+                    {mensagem && (
+                        <p className={`auth-aviso ${mensagemOk ? "auth-aviso-ok" : "auth-aviso-erro"}`}>
+                            {mensagem}
+                        </p>
+                    )}
+
+                    {precisaConfirmar && (
+                        <button type="button" className="auth-reenviar" onClick={handleReenviar} disabled={carregando}>
+                            Reenviar e-mail de confirmação
+                        </button>
+                    )}
                 </div>
             </main>
         </div>

@@ -1,7 +1,34 @@
 const pool = require('../config/database');
 const jwt = require('jsonwebtoken');
-const { randomUUID } = require('crypto');
+const { randomUUID, randomBytes, createHash } = require('crypto');
 const bcrypt = require('bcrypt');
+const { verificarEmail } = require('../services/verificarEmail');
+const { enviarEmailConfirmacao } = require('../services/email');
+
+const sha256 = (texto) => createHash('sha256').update(texto).digest('hex');
+
+// Gera um token novo, guarda só o hash no banco e envia o link por e-mail
+async function enviarConfirmacao(executor, idUsuario, email, nome) {
+    const token = randomBytes(32).toString('hex');
+
+    await executor.query(
+        `UPDATE usuario
+            SET token_verificacao_hash = $1,
+                token_verificacao_expira = NOW() + INTERVAL '24 hours'
+          WHERE idusuario = $2`,
+        [sha256(token), idUsuario]
+    );
+
+    const base = process.env.API_PUBLIC_URL || `http://localhost:${process.env.PORT || 3000}`;
+    const link = `${base.replace(/\/+$/, '')}/api/usuarios/confirmar-email?token=${token}`;
+
+    await enviarEmailConfirmacao(email, nome, link);
+}
+
+function redirecionarConfirmacao(res, status) {
+    const front = (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');
+    return res.redirect(`${front}/confirmar-email?status=${status}`);
+}
 
 const ehProducao = process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER);
 
@@ -11,6 +38,12 @@ const opcoesCookie = {
     sameSite: ehProducao ? 'none' : 'lax',
     path: '/'
 };
+
+// Verificação avulsa (ex.: checar o e-mail enquanto a pessoa digita)
+async function checarEmail(req, res) {
+    const resultado = await verificarEmail(req.body?.email);
+    return res.status(200).json(resultado);
+}
 
 async function cadastrarUsuario(req, res) {
     const emailValido = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -25,6 +58,47 @@ async function cadastrarUsuario(req, res) {
     if (!emailValido.test(email.trim())) {
         return res.status(400).json({
             erro: 'Digite um endereço de e-mail válido.'
+        });
+    }
+
+    const verificacao = await verificarEmail(email);
+
+    if (!verificacao.valido) {
+        return res.status(400).json({ erro: verificacao.motivo });
+    }
+
+    // E-mail já cadastrado e AINDA NÃO confirmado: atualiza os dados e reenvia o link
+    // (assim a pessoa não fica presa se o primeiro e-mail se perdeu)
+    try {
+        const existente = await pool.query(
+            'SELECT idusuario, email, email_verificado FROM usuario WHERE email = $1',
+            [email.trim().toLowerCase()]
+        );
+
+        if (existente.rowCount > 0) {
+            if (existente.rows[0].email_verificado) {
+                return res.status(409).json({ erro: 'Este e-mail já está cadastrado.' });
+            }
+
+            const novoHash = await bcrypt.hash(senha, 12);
+
+            await pool.query(
+                'UPDATE usuario SET nome = $1, senha_hash = $2 WHERE idusuario = $3',
+                [nome.trim(), novoHash, existente.rows[0].idusuario]
+            );
+
+            await enviarConfirmacao(pool, existente.rows[0].idusuario, existente.rows[0].email, nome.trim());
+
+            return res.status(201).json({
+                mensagem: 'Enviamos um link de confirmação para o seu e-mail. Confirme para poder entrar.',
+                verificacaoPendente: true
+            });
+        }
+    } catch (erro) {
+        console.error('Erro ao refazer cadastro pendente:', erro);
+
+        return res.status(502).json({
+            erro: 'Não foi possível enviar o e-mail de confirmação. Tente novamente.'
         });
     }
 
@@ -60,34 +134,26 @@ async function cadastrarUsuario(req, res) {
             [idUsuario]
         );
 
-        const token = jwt.sign(
-            {
-                idusuario: usuario.rows[0].idusuario,
-                authid: usuario.rows[0].authid
-            },
-            process.env.JWT_SECRET,
-            {
-                expiresIn: '7d'
-            }
-        );
+        // Se o e-mail não puder ser enviado, nada é salvo (a conta não fica presa sem confirmação)
+        await enviarConfirmacao(client, idUsuario, usuario.rows[0].email, usuario.rows[0].nome);
 
         await client.query('COMMIT');
 
-        res.cookie('token', token, {
-            ...opcoesCookie,
-            maxAge: 7 * 24 * 60 * 60 * 1000
-        });
-
         return res.status(201).json({
-            mensagem: 'Usuário cadastrado e autenticado com sucesso!',
-            usuario: usuario.rows[0],
-            token
+            mensagem: 'Enviamos um link de confirmação para o seu e-mail. Confirme para poder entrar.',
+            verificacaoPendente: true
         });
 
     } catch (erro) {
         await client.query('ROLLBACK');
 
         console.error('Erro no cadastro:', erro);
+
+        if (/SMTP|EAUTH|ECONNECTION|ESOCKET|EENVELOPE|Invalid recipient/i.test(`${erro.code} ${erro.message}`)) {
+            return res.status(502).json({
+                erro: 'Não foi possível enviar o e-mail de confirmação. Verifique se o e-mail existe e tente novamente.'
+            });
+        }
 
         if (erro.code === '23505') {
             return res.status(409).json({
@@ -155,7 +221,8 @@ async function loginUsuario(req, res) {
                 authid,
                 nome,
                 email,
-                senha_hash
+                senha_hash,
+                email_verificado
              FROM usuario
              WHERE email = $1`,
             [email.trim().toLowerCase()]
@@ -177,6 +244,13 @@ async function loginUsuario(req, res) {
         if (!senhaCorreta) {
             return res.status(401).json({
                 erro: 'E-mail ou senha incorretos.'
+            });
+        }
+
+        if (!usuario.email_verificado) {
+            return res.status(403).json({
+                erro: 'Confirme seu e-mail antes de entrar. Verifique sua caixa de entrada (e o spam).',
+                codigo: 'EMAIL_NAO_VERIFICADO'
             });
         }
 
@@ -216,6 +290,66 @@ async function loginUsuario(req, res) {
     }
 }
 
+// Link recebido por e-mail
+async function confirmarEmail(req, res) {
+    const token = String(req.query.token || '');
+
+    if (!/^[a-f0-9]{64}$/.test(token)) {
+        return redirecionarConfirmacao(res, 'invalido');
+    }
+
+    try {
+        const r = await pool.query(
+            `UPDATE usuario
+                SET email_verificado = TRUE,
+                    token_verificacao_hash = NULL,
+                    token_verificacao_expira = NULL
+              WHERE token_verificacao_hash = $1
+                AND token_verificacao_expira > NOW()
+              RETURNING idusuario`,
+            [sha256(token)]
+        );
+
+        if (r.rowCount === 0) {
+            return redirecionarConfirmacao(res, 'expirado');
+        }
+
+        return redirecionarConfirmacao(res, 'ok');
+
+    } catch (erro) {
+        console.error('Erro ao confirmar e-mail:', erro);
+        return redirecionarConfirmacao(res, 'erro');
+    }
+}
+
+async function reenviarConfirmacao(req, res) {
+    const email = String(req.body?.email || '').trim().toLowerCase();
+    const resposta = { mensagem: 'Se existir uma conta pendente para este e-mail, enviamos um novo link.' };
+
+    if (!email) {
+        return res.status(400).json({ erro: 'Informe o e-mail.' });
+    }
+
+    try {
+        const r = await pool.query(
+            `SELECT idusuario, nome, email FROM usuario
+              WHERE email = $1 AND email_verificado = FALSE`,
+            [email]
+        );
+
+        if (r.rowCount > 0) {
+            const u = r.rows[0];
+            await enviarConfirmacao(pool, u.idusuario, u.email, u.nome);
+        }
+
+        return res.status(200).json(resposta);
+
+    } catch (erro) {
+        console.error('Erro ao reenviar confirmação:', erro);
+        return res.status(502).json({ erro: 'Não foi possível enviar o e-mail agora.' });
+    }
+}
+
 function logoutUsuario(req, res) {
     res.clearCookie('token', opcoesCookie);
 
@@ -226,6 +360,9 @@ function logoutUsuario(req, res) {
 
 module.exports = {
     cadastrarUsuario,
+    checarEmail,
+    confirmarEmail,
+    reenviarConfirmacao,
     buscarUsuarioAutenticado,
     loginUsuario,
     logoutUsuario

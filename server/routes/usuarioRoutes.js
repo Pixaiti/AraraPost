@@ -1,10 +1,12 @@
-
 const express = require('express');
 const router = express.Router();
 
 
 const {
     cadastrarUsuario,
+    checarEmail,
+    confirmarEmail,
+    reenviarConfirmacao,
     buscarUsuarioAutenticado,
     loginUsuario,
     logoutUsuario
@@ -17,6 +19,9 @@ const {
 
 
 router.post('/', cadastrarUsuario);
+router.post('/verificar-email', checarEmail);
+router.get('/confirmar-email', confirmarEmail);
+router.post('/reenviar-confirmacao', reenviarConfirmacao);
 router.post('/login', loginUsuario);
 router.post('/logout', logoutUsuario);    
 router.get(

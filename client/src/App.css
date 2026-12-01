@@ -1,4 +1,4 @@
-    /* <GERAL> */
+/* <GERAL> */
 
     :root {
         --fundo: #F0F8FF;
@@ -189,7 +189,9 @@
         top: 4vh;
         background-color: var(--verde);
         height: 30vh;
-        width: 40vw;
+        width: 55vw;
+        box-sizing: border-box;
+        padding-right: 2vw;
         z-index: 9999;
         pointer-events: none;
         color: var(--Preto);
@@ -2013,6 +2015,219 @@
     .swiper .swiper-pagination:not(:has(.numeroPagination + .numeroPagination)) {
         display: none;
     }
+
+    /* <PERFIL: INFORMAÇÕES E AÇÕES> */
+
+    .perfil-info {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        justify-content: center;
+        gap: 10px;
+        margin-left: 2.5vw;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .perfil-info #perfil-title {
+        margin: 0;
+        overflow-wrap: anywhere;
+    }
+
+    .perfil-email {
+        margin: 0;
+        opacity: 0.85;
+        overflow-wrap: anywhere;
+    }
+
+    .perfil-acoes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 10px 16px;
+    }
+
+    .perfil-btn {
+        padding: 6px 14px;
+        border: 2px solid var(--Preto);
+        border-radius: 999px;
+        background: transparent;
+        color: var(--Preto);
+        font: inherit;
+        font-size: 0.9rem;
+        cursor: pointer;
+        transition: background-color 0.2s ease-in-out, color 0.2s ease-in-out;
+    }
+
+    .perfil-btn:hover:not(:disabled),
+    .perfil-btn-primario {
+        background-color: var(--Preto);
+        color: var(--verde);
+    }
+
+    .perfil-btn:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
+    .perfil-nome-form {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        width: 100%;
+    }
+
+    .perfil-nome-input {
+        width: 100%;
+        max-width: 22rem;
+        padding: 8px 12px;
+        font: inherit;
+        font-size: 1.1rem;
+        color: var(--Preto);
+        background: transparent;
+        border: 2px solid var(--Preto);
+        border-radius: 10px;
+        box-sizing: border-box;
+    }
+
+    .perfil-nome-input:focus {
+        outline: none;
+        box-shadow: 0 0 0 3px rgba(64, 64, 64, 0.25);
+    }
+
+    .perfil-switch {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        font-size: 0.9rem;
+        user-select: none;
+    }
+
+    .perfil-switch input {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .perfil-switch-trilho {
+        position: relative;
+        width: 40px;
+        height: 22px;
+        border: 2px solid var(--Preto);
+        border-radius: 999px;
+        box-sizing: border-box;
+        flex-shrink: 0;
+        transition: background-color 0.2s ease-in-out;
+    }
+
+    .perfil-switch-trilho::after {
+        content: "";
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background-color: var(--Preto);
+        transition: transform 0.2s ease-in-out, background-color 0.2s ease-in-out;
+    }
+
+    .perfil-switch input:checked + .perfil-switch-trilho {
+        background-color: var(--Preto);
+    }
+
+    .perfil-switch input:checked + .perfil-switch-trilho::after {
+        transform: translateX(18px);
+        background-color: var(--verde);
+    }
+
+    .perfil-switch input:focus-visible + .perfil-switch-trilho {
+        outline: 2px solid var(--Preto);
+        outline-offset: 2px;
+    }
+
+    .perfil-switch input:disabled ~ * {
+        opacity: 0.6;
+    }
+
+    /* </PERFIL: INFORMAÇÕES E AÇÕES> */
+
+    /* <CONFIRMAÇÃO DE E-MAIL> */
+
+    .confirmacao-icone {
+        width: 14vh;
+        height: 14vh;
+        margin: 0 auto 2vh;
+        border-radius: 50%;
+        border: 4px solid var(--Preto);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 7vh;
+        font-weight: 700;
+        line-height: 1;
+        box-sizing: border-box;
+    }
+
+    .confirmacao-ok {
+        background-color: var(--verde);
+        color: var(--Preto);
+    }
+
+    .confirmacao-erro {
+        background-color: var(--azul25);
+        color: var(--Preto);
+    }
+
+    .confirmacao-titulo {
+        font-size: 2.2rem;
+        color: var(--Preto);
+        margin: 0;
+    }
+
+    .auth-aviso {
+        margin: 2vh 0 0;
+        padding: 1.2vh 1.5vw;
+        max-width: 25vw;
+        box-sizing: border-box;
+        border-radius: 1vh;
+        border: 1px solid var(--Preto);
+        font-size: 0.9rem;
+        line-height: 1.35;
+        text-align: center;
+        color: var(--Preto);
+    }
+
+    .auth-aviso-ok {
+        background-color: var(--verde25);
+        border-color: var(--verde);
+    }
+
+    .auth-aviso-erro {
+        background-color: var(--azul25);
+        border-color: var(--azul);
+    }
+
+    .dir .auth-reenviar {
+        margin-top: 1.5vh;
+        padding: 0;
+        background: none;
+        border: none;
+        color: var(--Preto);
+        font-size: 0.9rem;
+        text-decoration: underline;
+        cursor: pointer;
+    }
+
+    .dir .auth-reenviar:disabled {
+        opacity: 0.6;
+        cursor: default;
+    }
+
+    /* </CONFIRMAÇÃO DE E-MAIL> */
 
     /* <MODO ESCURO: AJUSTES> */
     /* As cores vêm das variáveis de ":root.modo-escuro" (no topo do arquivo). Aqui ficam só os

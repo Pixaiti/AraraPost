@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef } from "react";
-import { useParams, useNavigate } from "react-router-dom";
+import { useParams, useNavigate, Link } from "react-router-dom";
 import { Heart, Eye, Link2 } from "lucide-react";
 import { apiFetch } from "../config/api";
 
@@ -249,7 +249,19 @@ function ProjetoContent() {
                                 alt=""
                                 style={{ width: "24px", height: "24px", borderRadius: "50%", objectFit: "cover", flexShrink: 0 }}
                             />
-                            <span style={estiloTexto}>Por: {projeto.autor || "Desconhecido"}</span>
+                            <span style={estiloTexto}>
+                    Por:{" "}
+                    {projeto.autorId ? (
+                        <Link
+                            to={`/perfil/${projeto.autorId}`}
+                            style={{ color: "inherit", fontWeight: 600, textDecoration: "underline" }}
+                        >
+                            {projeto.autor || "Desconhecido"}
+                        </Link>
+                    ) : (
+                        projeto.autor || "Desconhecido"
+                    )}
+                </span>
                         </div>
 
                         {/* [ALTERADO] descrição com quebra e hifenização */}

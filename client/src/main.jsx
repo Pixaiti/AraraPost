@@ -12,6 +12,7 @@ import Feedback from './pages/Feedback'
 import Privacidade from './pages/Privacidade'
 import TermosDeUso from './pages/TermosDeUso'
 import NotFoundPage from './pages/NotFoundPage'
+import ConfirmarEmail from './pages/ConfirmarEmail'
 import { UsuarioProvider } from './context/UsuarioContext' // NOVO
 import { useUsuario } from "./context/UsuarioContext";
 
@@ -22,10 +23,12 @@ const router = createBrowserRouter([
   { path: "/criar-projeto", element: <CriarProjeto /> },
   { path: "/sobre", element: <SobreNos /> },
   { path: "/perfil", element: <Perfil /> },
+  { path: "/perfil/:id", element: <Perfil /> },
   { path: "/ajuda", element: <Ajuda /> },
   { path: "/feedback", element: <Feedback /> },
   { path: "/termos", element: <TermosDeUso /> },
   { path: "/privacidade", element: <Privacidade /> },
+  { path: "/confirmar-email", element: <ConfirmarEmail /> },
   { path: "*", element: <NotFoundPage /> }
 ]);
 

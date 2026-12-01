@@ -4,6 +4,7 @@ const router = express.Router();
 const {
     criarProjeto,
     listarMeusProjetos,
+    listarProjetosDoUsuario,
     listarProjetosCurtidos,
     listarDestaque,
     listarPopular,
@@ -31,6 +32,7 @@ router.get('/busca', buscarProjetos);
 router.post('/', autenticarUsuario, receberImagem('capa'), criarProjeto);
 router.get('/meus', autenticarUsuario, listarMeusProjetos);
 router.get('/curtidos', autenticarUsuario, listarProjetosCurtidos);
+router.get('/usuario/:id', listarProjetosDoUsuario);
 router.get('/:id', autenticarOpcional, buscarProjeto);
 router.delete('/:id', autenticarUsuario, apagarProjeto);
 router.post('/:id/curtir', autenticarUsuario, curtirProjeto);

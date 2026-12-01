@@ -18,6 +18,11 @@ const CAMPOS_PROJETO = `
        JOIN usuario u ON u.idUsuario = d.idUsuario
       WHERE d.idProjeto = p.idProjeto
       LIMIT 1) AS "autor",
+    (SELECT u.idUsuario
+       FROM donoProjeto d
+       JOIN usuario u ON u.idUsuario = d.idUsuario
+      WHERE d.idProjeto = p.idProjeto
+      LIMIT 1) AS "autorId",
     (SELECT u.perfil
        FROM donoProjeto d
        JOIN usuario u ON u.idUsuario = d.idUsuario
@@ -241,6 +246,36 @@ async function listarMeusProjetos(req, res) {
 
     } catch (erro) {
         console.error('Erro ao listar meus projetos:', erro);
+
+        return res.status(500).json({
+            erro: 'Não foi possível listar os projetos.'
+        });
+    }
+}
+
+// Projetos públicos e ativos de qualquer usuário (perfil de outra pessoa)
+async function listarProjetosDoUsuario(req, res) {
+    const idUsuario = Number(req.params.id);
+
+    if (!Number.isInteger(idUsuario) || idUsuario <= 0) {
+        return res.status(400).json({ erro: 'Usuário inválido.' });
+    }
+
+    try {
+        const resultado = await pool.query(
+            `SELECT ${CAMPOS_PROJETO}
+             FROM projeto p
+             JOIN donoProjeto d ON d.idProjeto = p.idProjeto
+             WHERE d.idUsuario = $1
+               AND ${FILTRO_VISIVEL}
+             ORDER BY p.dataPublicacao DESC`,
+            [idUsuario]
+        );
+
+        return res.status(200).json(resultado.rows);
+
+    } catch (erro) {
+        console.error('Erro ao listar projetos do usuário:', erro);
 
         return res.status(500).json({
             erro: 'Não foi possível listar os projetos.'
@@ -685,6 +720,7 @@ async function registrarVisualizacao(req, res) {
 module.exports = {
     criarProjeto,
     listarMeusProjetos,
+    listarProjetosDoUsuario,
     listarProjetosCurtidos,
     listarDestaque,
     listarPopular,

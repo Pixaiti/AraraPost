@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import { useParams } from "react-router-dom";
 import Swiper from "swiper";
 import { Navigation, Pagination, Scrollbar } from "swiper/modules";
 import "swiper/css";
@@ -13,6 +14,14 @@ const IMG_PERFIL_PADRAO = "/assets/Imagens/perfil.png";
 
 function PerfilContent() {
     const { usuario, setUsuario } = useUsuario();
+    const { id: idParam } = useParams();
+
+    // É o próprio perfil quando não há id na URL ou o id é o do usuário logado
+    const ehMeuPerfil = !idParam || (usuario && String(usuario.idusuario) === String(idParam));
+
+    // Dados do perfil de outra pessoa (somente leitura)
+    const [outroUsuario, setOutroUsuario] = useState(null);
+    const [outroNaoEncontrado, setOutroNaoEncontrado] = useState(false);
     const [meusProjetos, setMeusProjetos] = useState([]);
     const [projetosCurtidos, setProjetosCurtidos] = useState([]);
 
@@ -26,7 +35,47 @@ function PerfilContent() {
     const meusRef = useRef(null);
     const curtidosRef = useRef(null);
 
+    // Perfil de outro usuário: dados públicos + projetos públicos
     useEffect(() => {
+        if (ehMeuPerfil) return;
+
+        let cancelado = false;
+        setOutroUsuario(null);
+        setOutroNaoEncontrado(false);
+        setMeusProjetos([]);
+        setProjetosCurtidos([]);
+
+        apiFetch(`/api/perfil/${idParam}`)
+            .then((res) => {
+                if (!res.ok) throw new Error("Usuário não encontrado.");
+                return res.json();
+            })
+            .then((dados) => {
+                if (!cancelado) setOutroUsuario(dados);
+            })
+            .catch((err) => {
+                console.error(err);
+                if (!cancelado) setOutroNaoEncontrado(true);
+            });
+
+        apiFetch(`/api/projetos/usuario/${idParam}`)
+            .then((res) => {
+                if (!res.ok) throw new Error("Erro ao buscar projetos.");
+                return res.json();
+            })
+            .then((lista) => {
+                if (!cancelado) setMeusProjetos(lista);
+            })
+            .catch((err) => console.error(err));
+
+        return () => {
+            cancelado = true;
+        };
+    }, [ehMeuPerfil, idParam]);
+
+    useEffect(() => {
+        if (!ehMeuPerfil) return;
+
         apiFetch("/api/projetos/meus")
             .then((res) => {
                 if (!res.ok) throw new Error("Erro ao buscar seus projetos.");
@@ -42,17 +91,17 @@ function PerfilContent() {
             })
             .then(setProjetosCurtidos)
             .catch((err) => console.error(err));
-    }, []);
+    }, [ehMeuPerfil]);
 
     // [NOVO] busca do servidor se o e-mail está liberado para exibição
     useEffect(() => {
-        if (!usuario?.idusuario) return;
+        if (!ehMeuPerfil || !usuario?.idusuario) return;
 
         apiFetch(`/api/perfil/${usuario.idusuario}`)
             .then((res) => (res.ok ? res.json() : null))
             .then((dados) => setEmailPublico(Boolean(dados?.emailPublico)))
             .catch((err) => console.error(err));
-    }, [usuario?.idusuario]);
+    }, [ehMeuPerfil, usuario?.idusuario]);
 
     useEffect(() => {
         const criarOpcoes = (container) => ({
@@ -169,6 +218,18 @@ function PerfilContent() {
         }
     }
 
+    const perfilExibido = ehMeuPerfil ? usuario : outroUsuario;
+
+    if (!ehMeuPerfil && outroNaoEncontrado) {
+        return (
+            <main>
+                <section className="conteudo-perfil">
+                    <h1 className="title">Usuário não encontrado</h1>
+                </section>
+            </main>
+        );
+    }
+
     return (
         <main>
             <section className="waves">
@@ -176,7 +237,7 @@ function PerfilContent() {
                     <div className="wave0-info">
                         <div className="perfil-foto-wrapper">
                             <img
-                                src={usuario?.perfil || IMG_PERFIL_PADRAO}
+                                src={perfilExibido?.perfil || IMG_PERFIL_PADRAO}
                                 alt=""
                                 style={{
                                     height: "18vh",
@@ -188,6 +249,7 @@ function PerfilContent() {
                                     boxSizing: "border-box",
                                 }}
                             />
+                            {ehMeuPerfil && (
                             <label className="perfil-foto-editar" title="Alterar foto de perfil">
                                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                                     <path d="M12 20h9" />
@@ -195,55 +257,76 @@ function PerfilContent() {
                                 </svg>
                                 <input type="file" accept="image/*" hidden onChange={handleFotoChange} />
                             </label>
+                            )}
                         </div>
 
-                        {/* [ALTERADO] nome agora pode ser editado */}
-                        {editandoNome ? (
-                            <div style={{ display: "flex", gap: "8px", alignItems: "center", justifyContent: "center", flexWrap: "wrap" }}>
-                                <input
-                                    type="text"
-                                    value={nomeEdicao}
-                                    maxLength={150}
-                                    autoFocus
-                                    onChange={(e) => setNomeEdicao(e.target.value)}
-                                    style={{ padding: "6px 10px", fontSize: "1.2rem" }}
-                                />
-                                <button type="button" onClick={handleSalvarNome} disabled={salvandoNome}>
-                                    {salvandoNome ? "Salvando..." : "Salvar"}
-                                </button>
-                                <button type="button" onClick={() => setEditandoNome(false)} disabled={salvandoNome}>
-                                    Cancelar
-                                </button>
-                            </div>
-                        ) : (
-                            <h1 id="perfil-title">
-                                {usuario?.nome || ""}
-                                {/* [NOVO] botão de editar nome */}
-                                <button
-                                    type="button"
-                                    title="Editar nome"
-                                    onClick={() => {
-                                        setNomeEdicao(usuario?.nome || "");
-                                        setEditandoNome(true);
+                        <div className="perfil-info">
+                            {ehMeuPerfil && editandoNome ? (
+                                <form
+                                    className="perfil-nome-form"
+                                    onSubmit={(e) => {
+                                        e.preventDefault();
+                                        handleSalvarNome();
                                     }}
-                                    style={{ marginLeft: "10px", background: "none", border: "none", cursor: "pointer", color: "inherit", fontSize: "0.8em" }}
                                 >
-                                    ✎
-                                </button>
-                            </h1>
-                        )}
+                                    <input
+                                        type="text"
+                                        className="perfil-nome-input"
+                                        value={nomeEdicao}
+                                        maxLength={150}
+                                        autoFocus
+                                        aria-label="Nome de usuário"
+                                        onChange={(e) => setNomeEdicao(e.target.value)}
+                                        onKeyDown={(e) => {
+                                            if (e.key === "Escape") setEditandoNome(false);
+                                        }}
+                                    />
+                                    <div className="perfil-acoes">
+                                        <button type="submit" className="perfil-btn perfil-btn-primario" disabled={salvandoNome}>
+                                            {salvandoNome ? "Salvando..." : "Salvar"}
+                                        </button>
+                                        <button type="button" className="perfil-btn" onClick={() => setEditandoNome(false)} disabled={salvandoNome}>
+                                            Cancelar
+                                        </button>
+                                    </div>
+                                </form>
+                            ) : (
+                                <h1 id="perfil-title">{perfilExibido?.nome || ""}</h1>
+                            )}
 
-                        {/* [NOVO] e-mail embaixo do nome + botão de exibir (só o dono vê este bloco) */}
-                        {usuario && (
-                            <div style={{ textAlign: "center", marginTop: "8px" }}>
-                                {emailPublico && usuario.email && (
-                                    <p style={{ margin: "0 0 8px", color: "inherit" }}>{usuario.email}</p>
-                                )}
-                                <button type="button" onClick={handleToggleEmail} disabled={salvandoEmail}>
-                                    {emailPublico ? "Ocultar e-mail" : "Deixar e-mail à mostra"}
-                                </button>
-                            </div>
-                        )}
+                            {perfilExibido?.email && (ehMeuPerfil ? emailPublico : true) && (
+                                <p className="perfil-email">{perfilExibido.email}</p>
+                            )}
+
+                            {ehMeuPerfil && usuario && !editandoNome && (
+                                <div className="perfil-acoes">
+                                    <button
+                                        type="button"
+                                        className="perfil-btn"
+                                        onClick={() => {
+                                            setNomeEdicao(usuario?.nome || "");
+                                            setEditandoNome(true);
+                                        }}
+                                    >
+                                        Alterar nome
+                                    </button>
+
+                                    <label className="perfil-switch" title="Define se o seu e-mail aparece para outras pessoas">
+                                        <input
+                                            type="checkbox"
+                                            role="switch"
+                                            checked={emailPublico}
+                                            onChange={handleToggleEmail}
+                                            disabled={salvandoEmail}
+                                        />
+                                        <span className="perfil-switch-trilho" aria-hidden="true"></span>
+                                        <span className="perfil-switch-texto">
+                                            E-mail {emailPublico ? "público" : "privado"}
+                                        </span>
+                                    </label>
+                                </div>
+                            )}
+                        </div>
                     </div>
                 </div>
 
@@ -261,7 +344,7 @@ function PerfilContent() {
             </section>
 
             <section className="conteudo-perfil">
-                <h1 className="title">Seus projetos</h1>
+                <h1 className="title">{ehMeuPerfil ? "Seus projetos" : `Projetos de ${perfilExibido?.nome || ""}`}</h1>
                 {meusProjetos.length === 0 ? (
                     <p className="busca-aviso">Sem projetos nesta aba do site</p>
                 ) : (
@@ -279,8 +362,8 @@ function PerfilContent() {
                     </div>
                 )}
 
-                <h1 className="title">Curtidos</h1>
-                {projetosCurtidos.length === 0 ? (
+                {ehMeuPerfil && <h1 className="title">Curtidos</h1>}
+                {ehMeuPerfil && (projetosCurtidos.length === 0 ? (
                     <p className="busca-aviso">Sem projetos nesta aba do site</p>
                 ) : (
                     <div id="projetosCurtidos" className="swiper" ref={curtidosRef}>
@@ -295,7 +378,7 @@ function PerfilContent() {
                         <div className="swiper-button-prev"></div>
                         <div className="swiper-button-next"></div>
                     </div>
-                )}
+                ))}
             </section>
         </main>
     );
