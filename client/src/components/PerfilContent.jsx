@@ -7,6 +7,7 @@ import "swiper/css/navigation";
 import "swiper/css/pagination";
 import "swiper/css/scrollbar";
 import CardProjeto from "./CardProjeto";
+import EditarPerfilModal from "./EditarPerfilModal";
 import { useUsuario } from "../context/UsuarioContext";
 import { apiFetch } from "../config/api";
 
@@ -24,13 +25,12 @@ function PerfilContent() {
     const [outroNaoEncontrado, setOutroNaoEncontrado] = useState(false);
     const [meusProjetos, setMeusProjetos] = useState([]);
     const [projetosCurtidos, setProjetosCurtidos] = useState([]);
-
-    // [NOVO] estados para editar o nome e controlar a exibição do e-mail
     const [editandoNome, setEditandoNome] = useState(false);
     const [nomeEdicao, setNomeEdicao] = useState("");
     const [salvandoNome, setSalvandoNome] = useState(false);
     const [emailPublico, setEmailPublico] = useState(false);
     const [salvandoEmail, setSalvandoEmail] = useState(false);
+    const [modalAberto, setModalAberto] = useState(false);
 
     const meusRef = useRef(null);
     const curtidosRef = useRef(null);
@@ -93,7 +93,7 @@ function PerfilContent() {
             .catch((err) => console.error(err));
     }, [ehMeuPerfil]);
 
-    // [NOVO] busca do servidor se o e-mail está liberado para exibição
+    // busca do servidor se o e-mail está liberado para exibição
     useEffect(() => {
         if (!ehMeuPerfil || !usuario?.idusuario) return;
 
@@ -164,10 +164,11 @@ function PerfilContent() {
         } catch (erro) {
             console.error("Erro ao trocar foto:", erro);
             alert(erro.message);
+        } finally {
+            e.target.value = "";
         }
     }
 
-    // [NOVO] salva o novo nome (a rota usa o token, então só o dono altera)
     async function handleSalvarNome() {
         const novoNome = nomeEdicao.trim();
         if (!novoNome) {
@@ -196,7 +197,6 @@ function PerfilContent() {
         }
     }
 
-    // [NOVO] liga/desliga a exibição do e-mail embaixo do nome
     async function handleToggleEmail() {
         setSalvandoEmail(true);
 
@@ -250,13 +250,18 @@ function PerfilContent() {
                                 }}
                             />
                             {ehMeuPerfil && (
-                            <label className="perfil-foto-editar" title="Alterar foto de perfil">
-                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                                    <path d="M12 20h9" />
-                                    <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
-                                </svg>
-                                <input type="file" accept="image/*" hidden onChange={handleFotoChange} />
-                            </label>
+                                <button
+                                    type="button"
+                                    className="perfil-foto-editar"
+                                    title="Editar perfil"
+                                    onClick={() => setModalAberto(true)}
+                                    style={{ padding: 0 }}
+                                >
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                                        <path d="M12 20h9" />
+                                        <path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z" />
+                                    </svg>
+                                </button>
                             )}
                         </div>
 
@@ -293,24 +298,30 @@ function PerfilContent() {
                             ) : (
                                 <h1 id="perfil-title">{perfilExibido?.nome || ""}</h1>
                             )}
-
                             {perfilExibido?.email && (ehMeuPerfil ? emailPublico : true) && (
                                 <p className="perfil-email">{perfilExibido.email}</p>
                             )}
-
                             {ehMeuPerfil && usuario && !editandoNome && (
                                 <div className="perfil-acoes">
                                     <button
                                         type="button"
                                         className="perfil-btn"
                                         onClick={() => {
-                                            setNomeEdicao(usuario?.nome || "");
+                                            setNomeEdicao(usuario.nome || "");
                                             setEditandoNome(true);
                                         }}
                                     >
                                         Alterar nome
                                     </button>
-
+                                    <label className="perfil-btn" style={{ cursor: "pointer" }}>
+                                        Alterar foto
+                                        <input
+                                            type="file"
+                                            accept="image/*"
+                                            hidden
+                                            onChange={handleFotoChange}
+                                        />
+                                    </label>
                                     <label className="perfil-switch" title="Define se o seu e-mail aparece para outras pessoas">
                                         <input
                                             type="checkbox"
@@ -380,6 +391,14 @@ function PerfilContent() {
                     </div>
                 ))}
             </section>
+
+            {modalAberto && (
+                <EditarPerfilModal
+                    emailPublico={emailPublico}
+                    onEmailPublicoChange={setEmailPublico}
+                    onFechar={() => setModalAberto(false)}
+                />
+            )}
         </main>
     );
 }
