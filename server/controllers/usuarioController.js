@@ -2,6 +2,7 @@ const pool = require('../config/database');
 const jwt = require('jsonwebtoken');
 const { randomUUID } = require('crypto');
 const bcrypt = require('bcrypt');
+const { removerPorUrl } = require('../services/storage'); // [NOVO] para apagar as capas dos projetos excluídos
 
 const ehProducao = process.env.NODE_ENV === 'production' || Boolean(process.env.RENDER);
 
@@ -224,9 +225,134 @@ function logoutUsuario(req, res) {
     });
 }
 
+// [NOVO] Altera a senha: confere a senha atual antes de gravar a nova
+async function alterarSenha(req, res) {
+    const idUsuario = req.usuario.idusuario;
+    const { senhaAtual, novaSenha } = req.body || {};
+
+    if (!senhaAtual || !novaSenha) {
+        return res.status(400).json({ erro: 'Informe a senha atual e a nova senha.' });
+    }
+    if (novaSenha.length < 8) {
+        return res.status(400).json({ erro: 'A nova senha deve ter no mínimo 8 caracteres.' });
+    }
+
+    try {
+        const usuario = await pool.query(
+            'SELECT senha_hash FROM usuario WHERE idusuario = $1',
+            [idUsuario]
+        );
+
+        if (usuario.rows.length === 0) {
+            return res.status(404).json({ erro: 'Usuário não encontrado.' });
+        }
+
+        const senhaCorreta = await bcrypt.compare(senhaAtual, usuario.rows[0].senha_hash);
+        if (!senhaCorreta) {
+            return res.status(401).json({ erro: 'A senha atual está incorreta.' });
+        }
+
+        const novoHash = await bcrypt.hash(novaSenha, 12);
+
+        await pool.query(
+            'UPDATE usuario SET senha_hash = $1 WHERE idusuario = $2',
+            [novoHash, idUsuario]
+        );
+
+        return res.status(200).json({ mensagem: 'Senha alterada com sucesso!' });
+
+    } catch (erro) {
+        console.error('Erro ao alterar senha:', erro);
+        return res.status(500).json({ erro: 'Não foi possível alterar a senha.' });
+    }
+}
+
+// [NOVO] Exclui a conta. Antes de apagar o usuário, remove os registros que o prendem no banco
+// (interações, tags, vínculos e os projetos em que ele é dono). Tudo em uma transação.
+async function excluirConta(req, res) {
+    const idUsuario = req.usuario.idusuario;
+    const senha = req.body?.senha;
+
+    if (!senha) {
+        return res.status(400).json({ erro: 'Informe sua senha para excluir a conta.' });
+    }
+
+    let client;
+    let capasParaRemover = [];
+
+    try {
+        const usuario = await pool.query(
+            'SELECT senha_hash FROM usuario WHERE idusuario = $1',
+            [idUsuario]
+        );
+
+        if (usuario.rows.length === 0) {
+            return res.status(404).json({ erro: 'Usuário não encontrado.' });
+        }
+
+        const senhaCorreta = await bcrypt.compare(senha, usuario.rows[0].senha_hash);
+        if (!senhaCorreta) {
+            return res.status(401).json({ erro: 'Senha incorreta.' });
+        }
+
+        client = await pool.connect();
+        await client.query('BEGIN');
+
+        // projetos em que o usuário é dono
+        const meusProjetos = await client.query(
+            `SELECT p.idprojeto, p.capa
+             FROM projeto p
+             JOIN donoProjeto dp ON dp.idProjeto = p.idprojeto
+             WHERE dp.idUsuario = $1 AND dp.cargoProjeto = 'dono'`,
+            [idUsuario]
+        );
+
+        const idsProjetos = meusProjetos.rows.map((linha) => linha.idprojeto);
+        capasParaRemover = meusProjetos.rows.map((linha) => linha.capa);
+
+        if (idsProjetos.length > 0) {
+            await client.query('DELETE FROM interacoesUsuario_Projeto WHERE idProjeto = ANY($1)', [idsProjetos]);
+            await client.query('DELETE FROM interacoesMod_Projeto WHERE idProjeto = ANY($1)', [idsProjetos]);
+            await client.query('DELETE FROM projeto_tag WHERE idProjeto = ANY($1)', [idsProjetos]);
+            await client.query('DELETE FROM links_projetos WHERE idProjeto = ANY($1)', [idsProjetos]);
+            await client.query('DELETE FROM arquivos_projetos WHERE idProjeto = ANY($1)', [idsProjetos]);
+            await client.query('DELETE FROM donoProjeto WHERE idProjeto = ANY($1)', [idsProjetos]);
+            await client.query('DELETE FROM projeto WHERE idProjeto = ANY($1)', [idsProjetos]);
+        }
+
+        // registros que ligam o usuário a outras coisas
+        await client.query('DELETE FROM interacoesUsuario_Projeto WHERE idUsuario = $1', [idUsuario]);
+        await client.query('DELETE FROM interacoesMod_Projeto WHERE idAdmin = $1', [idUsuario]);
+        await client.query('DELETE FROM usuario_tag WHERE idUsuario = $1', [idUsuario]);
+        await client.query('DELETE FROM donoProjeto WHERE idUsuario = $1', [idUsuario]);
+        await client.query('DELETE FROM usuario WHERE idUsuario = $1', [idUsuario]);
+
+        await client.query('COMMIT');
+
+    } catch (erro) {
+        if (client) await client.query('ROLLBACK').catch(() => {});
+        console.error('Erro ao excluir conta:', erro);
+        return res.status(500).json({ erro: 'Não foi possível excluir a conta.' });
+
+    } finally {
+        if (client) client.release();
+    }
+
+    // depois do commit: apaga as capas dos projetos excluídos (nunca lança erro)
+    for (const capa of capasParaRemover) {
+        await removerPorUrl(capa);
+    }
+
+    res.clearCookie('token', opcoesCookie);
+
+    return res.status(200).json({ mensagem: 'Conta excluída com sucesso.' });
+}
+
 module.exports = {
     cadastrarUsuario,
     buscarUsuarioAutenticado,
     loginUsuario,
-    logoutUsuario
+    logoutUsuario,
+    alterarSenha,   // [NOVO]
+    excluirConta    // [NOVO]
 };
