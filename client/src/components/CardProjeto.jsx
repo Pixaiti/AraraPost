@@ -24,22 +24,10 @@ function CardProjeto({ projeto }) {
                     className="card-projeto-avatar"
                     src={projeto.autorPerfil || AVATAR_PADRAO}
                     alt=""
-                /> //teste
+                />
                 <div className="card-projeto-textos">
                     <span className="card-projeto-titulo">{projeto.titulo}</span>
-
-                    {/* [ALTERADO] nome do autor vira link para o perfil dele, se houver autorId */}
-                    {projeto.autorId ? (
-                        <Link
-                            to={`/perfil/${projeto.autorId}`}
-                            className="card-projeto-autor"
-                            style={{ color: "inherit", textDecoration: "none" }} // [NOVO] mantém a cor do card
-                        >
-                            {projeto.autor || "Desconhecido"}
-                        </Link>
-                    ) : (
-                        <span className="card-projeto-autor">{projeto.autor || "Desconhecido"}</span>
-                    )}
+                    <span className="card-projeto-autor">{projeto.autor || "Desconhecido"}</span>
                 </div>
             </div>
         </div>
