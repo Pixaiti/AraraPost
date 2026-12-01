@@ -307,13 +307,28 @@ async function confirmarEmail(req, res) {
                     token_verificacao_expira = NULL
               WHERE token_verificacao_hash = $1
                 AND token_verificacao_expira > NOW()
-              RETURNING idusuario`,
+              RETURNING idusuario, authid`,   // [ALTERADO] authid necessário para o JWT
             [sha256(token)]
         );
 
         if (r.rowCount === 0) {
             return redirecionarConfirmacao(res, 'expirado');
         }
+
+        const usuario = r.rows[0];   // [ALTERADO]
+
+        // [ALTERADO] cria a sessão, igual ao loginUsuario
+        const sessao = jwt.sign(
+            { idusuario: usuario.idusuario, authid: usuario.authid },
+            process.env.JWT_SECRET,
+            { expiresIn: '7d' }
+        );
+
+        // [ALTERADO] grava o cookie antes do redirecionamento para o front
+        res.cookie('token', sessao, {
+            ...opcoesCookie,
+            maxAge: 7 * 24 * 60 * 60 * 1000
+        });
 
         return redirecionarConfirmacao(res, 'ok');
 
@@ -359,7 +374,7 @@ function logoutUsuario(req, res) {
     });
 }
 
-// [NOVO] Altera a senha: confere a senha atual antes de gravar a nova
+// Altera a senha: confere a senha atual antes de gravar a nova
 async function alterarSenha(req, res) {
     const idUsuario = req.usuario.idusuario;
     const { senhaAtual, novaSenha } = req.body || {};
@@ -401,7 +416,7 @@ async function alterarSenha(req, res) {
     }
 }
 
-// [NOVO] Exclui a conta. Antes de apagar o usuário, remove os registros que o prendem no banco
+// Exclui a conta. Antes de apagar o usuário, remove os registros que o prendem no banco
 // (interações, tags, vínculos e os projetos em que ele é dono). Tudo em uma transação.
 async function excluirConta(req, res) {
     const idUsuario = req.usuario.idusuario;
