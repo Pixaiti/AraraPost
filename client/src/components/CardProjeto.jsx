@@ -24,7 +24,8 @@ function CardProjeto({ projeto }) {
                     className="card-projeto-avatar"
                     src={projeto.autorPerfil || AVATAR_PADRAO}
                     alt=""
-                /> //teste
+                />
+                {/* [ALTERADO] removido o texto "//teste" que aparecia na tela */}
                 <div className="card-projeto-textos">
                     <span className="card-projeto-titulo">{projeto.titulo}</span>
 
